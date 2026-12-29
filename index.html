@@ -1317,6 +1317,14 @@
             <label for="rrAmountInput" class="mb-1 block font-bold text-slate-700">المبلغ (جنيه)</label>
             <input id="rrAmountInput" type="number" step="0.01" min="0.01" placeholder="0" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-bold outline-none focus:border-emerald-500" />
           </div>
+          <div id="rrExpSubWrap" class="hidden">
+            <label for="rrExpSubInput" class="mb-1 block font-bold text-rose-700">طريقة دفع المصروف</label>
+            <select id="rrExpSubInput" class="w-full rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 font-bold text-rose-900 outline-none focus:border-rose-500">
+              <option value="exp_cash">كاش — يُخصم من الدرج</option>
+              <option value="exp_trans">تحويل — لا يُخصم من الدرج</option>
+              <option value="credit">آجل موردين — لم يُدفع بعد (لا يُخصم)</option>
+            </select>
+          </div>
           <div id="rrRefWrap" class="hidden">
             <label for="rrRefInput" class="mb-1 block font-bold text-slate-700">رقم العملية المرجعي (اختياري)</label>
             <input id="rrRefInput" type="text" placeholder="مثال: 678247558831" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-emerald-500" />
@@ -5496,7 +5504,7 @@ window.__rrPendingPush = false;
         if (t === 'cash') return { label: 'المبيعات (كاش)', cls: 'bg-emerald-100 text-emerald-800' };
         if (t === 'visa') return { label: 'الفيزا', cls: 'bg-blue-100 text-blue-800' };
         if (t === 'insta') return { label: 'إنستا باي', cls: 'bg-indigo-100 text-indigo-800' };
-        if (t === 'exp_cash') return { label: 'مصروفات', cls: 'bg-rose-100 text-rose-800' };
+        if (t === 'exp_cash') return { label: 'مصروف كاش', cls: 'bg-rose-100 text-rose-800' };
         if (t === 'exp_trans') return { label: 'مصروف تحويل', cls: 'bg-rose-50 text-rose-700' };
         if (t === 'credit') return { label: 'آجل موردين', cls: 'bg-amber-100 text-amber-800' };
         return { label: t, cls: 'bg-slate-100 text-slate-700' };
@@ -6001,20 +6009,32 @@ window.__rrPendingPush = false;
 
         var typeEl = document.getElementById('rrTypeInput');
         var refWrap = document.getElementById('rrRefWrap');
-        if (typeEl && refWrap) {
-          typeEl.addEventListener('change', function() {
-            refWrap.classList.toggle('hidden', typeEl.value !== 'insta');
-            var noteEl = document.getElementById('rrNoteInput');
-            if (!noteEl) return;
-            if (typeEl.value === 'exp_cash' || typeEl.value === 'exp_trans') {
-              noteEl.placeholder = 'اكتب وصف المصروف (مثال: توصيل أوردر، مورد آجل، مورد معلق، تيبس...)';
-            } else if (typeEl.value === 'insta') {
-              noteEl.placeholder = 'اسم العميل أو تفاصيل التحويل';
+        var expSubWrap = document.getElementById('rrExpSubWrap');
+        var expSubEl = document.getElementById('rrExpSubInput');
+        function syncTypeUI() {
+          var v = typeEl ? typeEl.value : 'cash';
+          if (refWrap) refWrap.classList.toggle('hidden', v !== 'insta');
+          if (expSubWrap) expSubWrap.classList.toggle('hidden', v !== 'exp_cash');
+          var noteEl = document.getElementById('rrNoteInput');
+          if (!noteEl) return;
+          if (v === 'exp_cash') {
+            var sub = expSubEl ? expSubEl.value : 'exp_cash';
+            if (sub === 'exp_trans') {
+              noteEl.placeholder = 'مثال: تحويل لمورد / سداد إنستا باي من بره الدرج (لا يُخصم)...';
+            } else if (sub === 'credit') {
+              noteEl.placeholder = 'مثال: فاتورة مورد آجل لم تُدفع بعد (لا يُخصم)...';
             } else {
-              noteEl.placeholder = 'مثال: بوكيه ورد / كارت فوري / تفاصيل البيعة...';
+              noteEl.placeholder = 'مثال: توصيل أوردر، تيبس، كارفور (يُخصم من الدرج)...';
             }
-          });
+          } else if (v === 'insta') {
+            noteEl.placeholder = 'اسم العميل أو تفاصيل التحويل';
+          } else {
+            noteEl.placeholder = 'مثال: بوكيه ورد / كارت فوري / تفاصيل البيعة...';
+          }
         }
+        if (typeEl) typeEl.addEventListener('change', syncTypeUI);
+        if (expSubEl) expSubEl.addEventListener('change', syncTypeUI);
+        syncTypeUI();
 
         var form = document.getElementById('rrEntryForm');
         if (form) form.addEventListener('submit', function(e) {
@@ -6022,6 +6042,7 @@ window.__rrPendingPush = false;
           var d = dayObj(activeDate);
           if (d.approved && isStaffOnly()) { notify('اليومية معتمدة ومقفولة'); return; }
           var type = typeEl ? typeEl.value : 'cash';
+          if (type === 'exp_cash' && expSubEl) type = expSubEl.value || 'exp_cash';
           var amount = Number(document.getElementById('rrAmountInput').value || 0);
           var note = (document.getElementById('rrNoteInput').value || '').trim();
           var ref = (document.getElementById('rrRefInput').value || '').trim();
