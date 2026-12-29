@@ -192,6 +192,82 @@
     body:not(.owner-unlocked) #liveViewersPill { display: none !important; }
     body:not(.owner-unlocked) #liveViewersModal { display: none !important; }
 
+  
+  /* === Native Cashier & Daily Sheets (App Theme Matched) === */
+  .rr-day-pill {
+    flex: 0 0 auto; min-width: 36px; height: 34px; border-radius: 10px;
+    border: 1px solid #e2e8f0; background: #ffffff; color: #475569;
+    font-size: 12px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    position: relative; transition: all .15s;
+  }
+  .rr-day-pill:hover { border-color: #10b981; color: #059669; }
+  .rr-day-pill.has-data::after {
+    content: ""; position: absolute; bottom: 3px; width: 5px; height: 5px;
+    border-radius: 50%; background: #10b981;
+  }
+  .rr-day-pill.active {
+    background: #0f172a; color: #ffffff; border-color: #0f172a;
+  }
+  .rr-day-pill.active.has-data::after { background: #34d399; }
+
+  .rr-staff-header { display: none; }
+  body.staff-cashier-only header,
+  body.staff-cashier-only #mobileBottomNav,
+  body.staff-cashier-only #liveViewersPill,
+  body.staff-cashier-only #rrDashDailyCard,
+  body.staff-cashier-only #rrDashLeaderboardCard,
+  body.staff-cashier-only .rr-owner-only,
+  body.staff-cashier-only main > section:not(#tab-cashier),
+  body.staff-cashier-only main > div.no-print {
+    display: none !important;
+  }
+  body.staff-cashier-only #tab-cashier {
+    display: block !important;
+  }
+  body.staff-cashier-only .rr-staff-header {
+    display: flex !important;
+  }
+  body:not(.staff-cashier-only) .rr-staff-only {
+    display: none !important;
+  }
+  body.view-only:not(.owner-unlocked) #rrDashDailyCard,
+  body.view-only:not(.owner-unlocked) #rrDashLeaderboardCard {
+    display: none !important;
+  }
+
+  .lv-row.is-staff { background: #eff6ff; border-color: #93c5fd; }
+  .lv-btn.staff-btn { background: #dbeafe; color: #1e40af; }
+
+  /* Single-page A4 print overlay matching الورد الشفاف.pdf */
+  #rrPrintOverlay {
+    display: none; position: fixed; inset: 0; z-index: 120;
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+    overflow-y: auto; padding: 14px; align-items: flex-start; justify-content: center;
+  }
+  #rrPrintOverlay.open { display: flex; }
+  .rr-print-card {
+    width: 100%; max-width: 790px; background: #fff; color: #0f172a;
+    border-radius: 14px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  }
+  .rr-ptbl { width: 100%; border-collapse: collapse; font-size: 9.5px; line-height: 1.25; }
+  .rr-ptbl th, .rr-ptbl td { border: 1px solid #334155; padding: 2px 4px; color: #0f172a; height: 19px; text-align: right; }
+  .rr-ptbl th { background: #f1f5f9; font-weight: 800; text-align: center; }
+  .rr-ptbl tfoot td { background: #e2e8f0; font-weight: 800; }
+
+  @page { size: A4 portrait; margin: 7mm; }
+  @media print {
+    body.rr-printing-sheet > *:not(#rrPrintOverlay) { display: none !important; }
+    body.rr-printing-sheet #rrPrintOverlay {
+      position: static !important; background: #fff !important; padding: 0 !important; display: block !important;
+    }
+    body.rr-printing-sheet .rr-print-card {
+      box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; max-width: 100% !important;
+    }
+    body.rr-printing-sheet .rr-no-print { display: none !important; }
+    body.rr-printing-sheet .rr-print-grid { grid-template-columns: 1fr 1fr !important; }
+  }
+
   </style>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -653,6 +729,7 @@
 
     #unlockAdminBtn, #openCloudSyncModalBtn { display: none !important; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body class="min-h-screen antialiased pb-20 md:pb-6">
 
@@ -741,6 +818,7 @@
         <button data-tab="orders" class="tab-btn shrink-0 rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200">الطلبيات</button>
         <button data-tab="suppliers" class="tab-btn shrink-0 rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200">الموردين</button>
         <button data-tab="staff" class="tab-btn shrink-0 rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200">الاستاف والأجازات</button>
+        <button data-tab="cashier" class="tab-btn shrink-0 rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200">الكاشير واليوميات</button>
         <button data-tab="compare" class="tab-btn shrink-0 rounded-xl bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-200">مقارنة الشهور</button>
       </nav>
     </div>
@@ -755,6 +833,7 @@
       <button id="liveViewersPill" type="button" title="إدارة المشاهدين والتحكم المباشر">
         <span id="lvPillIcon">👥</span> <span id="lvPillText">المشاهدين الآن: 0</span>
       </button>
+
       <div class="owner-active-banner no-print">👑 صلاحية أونر — تحكم كامل مفعّل</div>
       <div class="view-only-banner items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900">
         <span>👁️ وضع مشاهدة فقط</span>
@@ -842,6 +921,59 @@
 
     <!-- TAB: DASHBOARD -->
     <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Monthly Cashier Summary Card (Owner Only - Top of Home Dashboard) -->
+      <div id="rrDashDailyCard" class="glass-card rounded-2xl p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">إجمالي مبيعات ومصروفات الشهر — <span id="rrDashMonthLabel">الشهر الحالي</span></h2>
+            <p id="rrDashSub" class="text-xs text-slate-500">محسوب تلقائياً من كل أيام الشهر المسجلة سحابياً</p>
+          </div>
+          <button type="button" id="rrDashOpenCashierBtn" class="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white transition hover:bg-emerald-700">
+            فتح الكاشير واليوميات ←
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+            <div class="text-[11px] font-bold text-emerald-800">إجمالي مبيعات الشهر</div>
+            <div id="rrDashTotalSales" class="mt-1 text-base font-extrabold text-emerald-900">0 ج</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-bold text-slate-500">كاش</div>
+            <div id="rrDashCash" class="mt-1 text-base font-extrabold text-emerald-700">0 ج</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-bold text-slate-500">فيزا / فوري</div>
+            <div id="rrDashVisa" class="mt-1 text-base font-extrabold text-blue-700">0 ج</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[11px] font-bold text-slate-500">إنستا باي / تحويل</div>
+            <div id="rrDashInsta" class="mt-1 text-base font-extrabold text-indigo-700">0 ج</div>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50 p-3">
+            <div class="text-[11px] font-bold text-rose-800">إجمالي المصروفات</div>
+            <div id="rrDashExp" class="mt-1 text-base font-extrabold text-rose-900">0 ج</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <div class="text-[11px] font-bold text-amber-800">صافي الدرج</div>
+            <div id="rrDashDrawer" class="mt-1 text-base font-extrabold text-amber-900">0 ج</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Monthly Sales Leaderboard Card (Owner Only - Click seller or button for full details) -->
+      <div id="rrDashLeaderboardCard" class="glass-card rounded-2xl p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">ترتيب البائعين في المبيعات — <span id="rrLbMonthLabel">الشهر الحالي</span></h2>
+            <p class="text-xs text-slate-500">مرتّبين من الأكثر مبيعاً للأقل — اضغط على أي بائع لعرض كل بيعاته وتفاصيلها</p>
+          </div>
+          <button type="button" id="rrLbOpenAllBtn" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-extrabold text-slate-700 transition hover:bg-slate-100">
+            عرض تفاصيل الكل ←
+          </button>
+        </div>
+        <div id="rrLbBody" class="space-y-2"></div>
+        <div id="rrLbUnassigned" class="mt-2.5 hidden rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600"></div>
+      </div>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div class="glass-card rounded-2xl p-4 lg:col-span-2">
           <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -885,6 +1017,8 @@
           <div id="dashStaffList" class="space-y-2.5"></div>
         </div>
       </div>
+      </div>
+
     </section>
 
     <!-- TAB 1: ORDERS DETAILS -->
@@ -1097,6 +1231,237 @@
     <button id="fabOrderBtn" aria-label="إضافة طلبية سريعة" class="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-2xl font-bold text-white shadow-xl transition hover:bg-emerald-700 active:scale-95">
       +
     </button>
+  </div>
+
+
+    <!-- TAB 5: CASHIER & DAILY SHEETS (Native App Style) -->
+    <section id="tab-cashier" class="tab-panel hidden space-y-4">
+      <!-- Minimal Header shown ONLY when locked to Staff mode -->
+      <div class="rr-staff-header glass-card flex-wrap items-center justify-between gap-2 rounded-2xl p-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="h-10 w-10 shrink-0 overflow-hidden rounded-full shadow-sm ring-2 ring-rose-100"><img src="data:image/jpeg;base64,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" alt="RICH ROSE" class="h-full w-full object-cover" /></div>
+          <div>
+            <div class="text-sm font-extrabold text-slate-900">RICH ROSE — شاشة الكاشير</div>
+            <div id="rrStaffWhoLabel" class="text-[11px] font-semibold text-slate-500">وضع الستاف • تسجيل المبيعات والمصروفات</div>
+          </div>
+        </div>
+        <span class="rounded-full bg-blue-100 px-3 py-1 text-[11px] font-extrabold text-blue-800">صلاحية ستاف</span>
+      </div>
+
+      <!-- Day Switcher & Actions -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">الكاشير واليوميات</h2>
+            <p id="rrSyncStatus" class="text-xs text-slate-500">جاري الاتصال السحابي...</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="rrApprovedBadge" class="hidden rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-800">✅ اليومية معتمدة</span>
+            <button type="button" id="rrCopyWaBtn" class="rr-owner-only rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">📋 ملخص واتساب</button>
+            <button type="button" id="rrOpenPrintBtn" class="rr-owner-only rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-slate-800">📥 تحميل نسخة PDF</button>
+          </div>
+        </div>
+
+        <div class="mb-2.5 flex flex-wrap items-center gap-2">
+          <button type="button" id="rrPrevDayBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">السابق</button>
+          <input type="date" id="rrDateInput" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-800 outline-none focus:border-emerald-500" />
+          <button type="button" id="rrNextDayBtn" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">التالي</button>
+          <button type="button" id="rrTodayBtn" class="rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-700 hover:bg-emerald-100">النهاردة</button>
+        </div>
+
+        <div class="mb-1.5 text-[11px] font-semibold text-slate-500">اختر أي يوم فات من الشهر (أو من خانة التاريخ) لإدخال يومياته — كل يوم بيتحفظ سحابياً لوحده</div>
+        <div id="rrDaysStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Daily KPI Totals (STRICTLY OWNER ONLY - hidden from Staff!) -->
+      <div class="rr-owner-only grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs font-bold text-slate-500">المبيعات (كاش)</div>
+          <div id="rrKpiCash" class="mt-1 text-xl font-extrabold text-emerald-600">0 ج</div>
+          <div class="mt-1 text-[11px] text-slate-400">نقدي داخل الدرج</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs font-bold text-slate-500">الفيزا (فوري)</div>
+          <div id="rrKpiVisa" class="mt-1 text-xl font-extrabold text-blue-600">0 ج</div>
+          <div class="mt-1 text-[11px] text-slate-400">منفصل عن إنستا باي</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs font-bold text-slate-500">إنستا باي</div>
+          <div id="rrKpiInsta" class="mt-1 text-xl font-extrabold text-indigo-600">0 ج</div>
+          <div class="mt-1 text-[11px] text-slate-400">تحويلات مرقّمة</div>
+        </div>
+        <div class="glass-card rounded-2xl border-amber-200 bg-amber-50/70 p-4">
+          <div class="text-xs font-bold text-amber-800">صافي الدرج</div>
+          <div id="rrKpiDrawer" class="mt-1 text-xl font-extrabold text-amber-900">0 ج</div>
+          <div class="mt-1 text-[11px] text-amber-700">كاش − مصروف كاش فقط</div>
+        </div>
+      </div>
+
+      <!-- Entry Form (Shared: Staff & Owner) -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <h3 class="text-sm font-extrabold text-slate-900">تسجيل حركة جديدة</h3>
+          <span id="rrActorBadge" class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-800">مسجّل باسم: ...</span>
+        </div>
+        <form id="rrEntryForm" class="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+          <div>
+            <label for="rrTypeInput" class="mb-1 block font-bold text-slate-700">النوع</label>
+            <select id="rrTypeInput" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-bold text-slate-800 outline-none focus:border-emerald-500">
+              <option value="cash">كاش</option>
+              <option value="visa">فيزا / فوري</option>
+              <option value="insta">إنستا باي / تحويل</option>
+              <option value="exp_cash">مصروفات</option>
+            </select>
+          </div>
+          <div>
+            <label for="rrAmountInput" class="mb-1 block font-bold text-slate-700">المبلغ (جنيه)</label>
+            <input id="rrAmountInput" type="number" step="0.01" min="0.01" placeholder="0" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-bold outline-none focus:border-emerald-500" />
+          </div>
+          <div id="rrRefWrap" class="hidden">
+            <label for="rrRefInput" class="mb-1 block font-bold text-slate-700">رقم العملية المرجعي (اختياري)</label>
+            <input id="rrRefInput" type="text" placeholder="مثال: 678247558831" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-emerald-500" />
+          </div>
+          <div class="rr-owner-only sm:col-span-1">
+            <label for="rrSellerInput" class="mb-1 block font-bold text-slate-700">باسم (البائع) — اختياري</label>
+            <input id="rrSellerInput" type="text" list="rrSellerList" placeholder="اختياري — اتركه فارغاً لمبيعات عامة" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-bold outline-none focus:border-emerald-500" />
+            <datalist id="rrSellerList">
+              <option value="محمد أشرف"></option>
+              <option value="بلال علاء"></option>
+              <option value="عبود"></option>
+            </datalist>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="rrNoteInput" class="mb-1 block font-bold text-slate-700">البيان / التفاصيل</label>
+            <input id="rrNoteInput" type="text" placeholder="مثال: بوكيه ورد / كارت فوري / أوردر توصيل / بضاعة..." required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 outline-none focus:border-emerald-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2 sm:col-span-3">
+            <button type="submit" id="rrSaveEntryBtn" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-extrabold text-white transition hover:bg-emerald-700">حفظ الحركة</button>
+            <button type="button" id="rrSeedSampleBtn" class="rr-owner-only hidden rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">تحميل نموذج 28/12</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Drawer Close (Staff: shows match/shortage/overage + one-tap WhatsApp report & PDF to Team Leader) -->
+      <div class="rr-staff-only glass-card rounded-2xl border-blue-200 bg-blue-50/50 p-4">
+        <div class="mb-2">
+          <h3 class="text-sm font-extrabold text-slate-900">تقفيل الدرج (نهاية الشيفت)</h3>
+          <p class="text-xs text-slate-500">اكتب المبلغ الفعلي اللي في الدرج الآن — هيحسب المطابقة/العجز/الزيادة ويجهّز تقرير واتساب والـ PDF للـ Team Leader</p>
+        </div>
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="min-w-[170px] flex-1">
+            <label for="rrStaffCountInput" class="mb-1 block text-xs font-bold text-slate-700">الفلوس الفعلية في الدرج (جنيه)</label>
+            <input id="rrStaffCountInput" type="number" step="0.01" min="0" placeholder="مثال: 2150" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-blue-500" />
+          </div>
+          <button type="button" id="rrStaffCountBtn" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-blue-700">تقفيل وإرسال الجرد</button>
+        </div>
+        <div id="rrStaffDiffBanner" class="mt-2.5 hidden rounded-xl px-3 py-2 text-xs font-extrabold"></div>
+        <div id="rrStaffWaWrap" class="mt-2.5 hidden flex-wrap gap-2">
+          <button type="button" id="rrStaffSendWaBtn" class="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-emerald-700">📲 إرسال الملخص للـ Team Leader على واتساب</button>
+          <button type="button" id="rrStaffPrintBtn" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-slate-800">📥 تحميل نسخة PDF</button>
+        </div>
+      </div>
+
+      <!-- Owner Closing & Approval Card (OWNER ONLY) -->
+      <div class="rr-owner-only glass-card rounded-2xl p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">التقفيل والمطابقة واعتماد اليومية</h3>
+            <p class="text-xs text-slate-500">التحويلات وآجل الموردين لا تُخصم أبداً من الدرج</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="rrLeaderWaInput" type="tel" placeholder="واتساب الليدر (مثال: 010xxxxxxxx)" class="w-44 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-bold outline-none focus:border-emerald-500" />
+            <button type="button" id="rrSaveLeaderWaBtn" class="rounded-xl bg-emerald-600 px-2.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-emerald-700">حفظ الرقم</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+            <div class="flex justify-between"><span>المبيعات (كاش)</span><strong id="rrRecCash">0 ج</strong></div>
+            <div class="flex justify-between"><span>يُخصم: مصروف كاش</span><strong id="rrRecExpCash" class="text-rose-600">0 ج</strong></div>
+            <div class="flex justify-between border-t border-slate-200 pt-1.5 text-sm"><strong>المتوقع في الدرج</strong><strong id="rrRecExpected" class="text-emerald-700">0 ج</strong></div>
+            <div class="flex justify-between text-slate-500"><span>مصروف تحويل (خارج الدرج)</span><strong id="rrRecExpTrans">0 ج</strong></div>
+            <div class="flex justify-between text-slate-500"><span>آجل موردين (خارج الدرج)</span><strong id="rrRecCredit">0 ج</strong></div>
+            <div class="flex justify-between border-t border-slate-200 pt-1.5"><span>إجمالي المصروفات (كاش + تحويل)</span><strong id="rrRecExpAll" class="text-rose-700">0 ج</strong></div>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <div>
+              <label for="rrOwnerCountInput" class="mb-1 block text-xs font-bold text-slate-700">الفعلي المعدود في الدرج (جنيه)</label>
+              <input id="rrOwnerCountInput" type="number" step="0.01" min="0" placeholder="أدخل المبلغ الفعلي" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold outline-none focus:border-emerald-500" />
+            </div>
+            <button type="button" id="rrSaveCountBtn" class="rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-200">حفظ جرد الدرج ومطابقته</button>
+            <div id="rrDiffBox" class="rounded-xl bg-slate-100 px-3 py-2 text-center text-xs font-extrabold text-slate-600">لم يُسجَّل جرد الدرج بعد</div>
+            <button type="button" id="rrApproveBtn" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-700">اعتماد وقفل اليومية</button>
+            <button type="button" id="rrOwnerSendWaBtn" class="rounded-xl bg-[#16a34a] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#15803d]">📲 إرسال التقرير على واتساب التيم ليدر</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Entries Table -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-slate-900">حركات اليوم</h3>
+          <span id="rrEntriesCount" class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">0 حركة</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="border-b border-slate-200 text-slate-500">
+              <tr>
+                <th class="px-2 py-2">النوع</th>
+                <th class="px-2 py-2">البيان</th>
+                <th class="px-2 py-2">المبلغ</th>
+                <th class="px-2 py-2">بواسطة / الوقت</th>
+                <th class="rr-owner-only px-2 py-2">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="rrEntriesBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+
+
+      <!-- Personal Staff Card (STRICTLY STAFF ONLY - matches ONLY the logged-in employee's own record!) -->
+      <div id="rrMyStaffCard" class="rr-staff-only glass-card rounded-2xl border-emerald-200 bg-emerald-50/40 p-4">
+        <div class="mb-2.5 flex items-center justify-between gap-2 border-b border-emerald-100 pb-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">ملفي الشخصي — السلف والأجازات والخصومات</h3>
+            <p class="text-[11px] text-slate-500">خاص بك وحدك ولا يظهر لأي موظف آخر</p>
+          </div>
+          <span id="rrMyCardMonth" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800"></span>
+        </div>
+        <div id="rrMySalesSummary" class="mb-3"></div>
+        <div id="rrMyCardBody"></div>
+      </div>
+    </section>
+
+  
+  <!-- Modal: Seller Monthly Sales Breakdown -->
+  <div id="rrSellerModal" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="rrSellerModalTitle" class="text-base font-extrabold text-slate-900">تفاصيل مبيعات البائعين</h3>
+          <p id="rrSellerModalSub" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" id="rrSellerModalClose" class="rounded-lg px-2.5 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+      </div>
+      <div id="rrSellerModalTabs" class="mb-3 flex flex-wrap gap-1.5"></div>
+      <div id="rrSellerModalKpis" class="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-right text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
+            <tr>
+              <th class="px-2.5 py-2">التاريخ</th>
+              <th class="px-2.5 py-2">الوقت</th>
+              <th class="px-2.5 py-2">البائع</th>
+              <th class="px-2.5 py-2">النوع</th>
+              <th class="px-2.5 py-2">التفاصيل / البيان</th>
+              <th class="px-2.5 py-2 text-left">المبلغ</th>
+            </tr>
+          </thead>
+          <tbody id="rrSellerModalBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- Modal: Start New Month -->
@@ -1481,6 +1846,10 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       <span>الاستاف</span>
     </button>
+    <button type="button" data-tab="cashier" class="bnav-btn">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M7 15h4"/></svg>
+      <span>الكاشير</span>
+    </button>
   </nav>
 
   <div id="moreSheetModal" class="fixed inset-0 z-50 hidden items-end justify-center modal-backdrop p-0 sm:items-center sm:p-4">
@@ -1518,10 +1887,6 @@
         <button id="mobileDarkBtn" type="button" class="more-sheet-row">
           <span>🌙 تبديل الوضع الليلي / النهاري</span>
           <span class="text-slate-400">تبديل</span>
-        </button>
-        <button id="deleteMonthBtn" type="button" class="more-sheet-row !mt-3 !bg-rose-50 !border-rose-200 !text-rose-700">
-          <span>🗑️ حذف الشهر الحالي (محمي بتأكيد)</span>
-          <span>!</span>
         </button>
       </div>
     </div>
@@ -3179,7 +3544,8 @@
     });
 
     // Month Switcher & Compare selectors
-    document.getElementById('deleteMonthBtn').addEventListener('click', () => {
+    const _rrDelMonthBtn = document.getElementById('deleteMonthBtn');
+    if (_rrDelMonthBtn) _rrDelMonthBtn.addEventListener('click', () => {
       const keys = getSortedMonthKeys();
       if (keys.length <= 1) {
         showToast('لا يمكن حذف الشهر الوحيد الموجود في النظام', null, true);
@@ -3567,6 +3933,10 @@
         </div>`;
       }).join('');
 
+      const cashierData = (typeof window.__richRoseGetMonthCashierData === 'function')
+        ? window.__richRoseGetMonthCashierData(mKey)
+        : { monthKey: mKey, daysCount: 0, cash: 0, visa: 0, insta: 0, totalSales: 0, expCash: 0, expTrans: 0, credit: 0, expAll: 0, drawer: 0, sellers: [], unassigned: { count: 0, total: 0, cash: 0, visa: 0, insta: 0 }, dailyRows: [] };
+
       const execNotes = activeSups.filter(s => s.unpaid > 0).map(s => `${s.name} (${num(s.unpaid)} ج)`).join('، ');
       const staffNoteSummary = empCardsData.map(d => {
         const extra = d.notes.filter(n => n.type === 'خصم').map(n => ` + ${n.detail}`).join('');
@@ -3612,8 +3982,8 @@
         </table></div>
         <h2 class="pdf-h2">ملخص سريع للاستاف (التفاصيل الكاملة في صفحة 3)</h2>
         <div class="mini-staff-grid">${quickStaffHTML}</div>
-        <div class="note-box"><strong>ملخص تنفيذي للتقفيل:</strong> تم سداد <strong>${num(grandPaid)} ج</strong> (${grandPaidCnt} طلبيات). إجمالي المديونية المؤكدة غير المدفوعة <strong>${num(grandUnpaid)} ج</strong>${execNotes ? ` لـ ${esc(execNotes)}` : ''}. توجد ${grandRegCnt} طلبية بحالة «مسجلة» بقيمة <strong>${num(grandReg)} ج</strong>. إجمالي سلف الاستاف <strong>${num(totalAdvances)} ج</strong>.</div>
-        <div class="pdf-footer"><span>RICH ROSE — تقفيل ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 1 من 3</span></div>
+        <div class="note-box"><strong>ملخص تنفيذي للتقفيل:</strong> تم سداد <strong>${num(grandPaid)} ج</strong> (${grandPaidCnt} طلبيات). إجمالي المديونية المؤكدة غير المدفوعة <strong>${num(grandUnpaid)} ج</strong>${execNotes ? ` لـ ${esc(execNotes)}` : ''}. توجد ${grandRegCnt} طلبية بحالة «مسجلة» بقيمة <strong>${num(grandReg)} ج</strong>. إجمالي سلف الاستاف <strong>${num(totalAdvances)} ج</strong>.<br><strong>ملخص الكاشير للشهر:</strong> إجمالي المبيعات <strong>${num(cashierData.totalSales)} ج</strong> (كاش ${num(cashierData.cash)} • فيزا ${num(cashierData.visa)} • إنستا باي ${num(cashierData.insta)}) • إجمالي المصروفات <strong>${num(cashierData.expAll)} ج</strong> • صافي الدرج <strong>${num(cashierData.drawer)} ج</strong>.</div>
+        <div class="pdf-footer"><span>RICH ROSE — تقفيل ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 1 من 4</span></div>
       </section>`;
 
       const p2 = `<section class="pdf-page">
@@ -3623,7 +3993,7 @@
           <span>الإجمالي الكلي: ${activeSups.length} موردين (${grandOrders} طلبية) • ${esc(minDate)} – ${esc(maxDate)}</span>
           <span>${num(grandTotal)} ج &nbsp;|&nbsp; مدفوع: ${num(grandPaid)} ج &nbsp;|&nbsp; مسجلة: ${num(grandReg)} ج &nbsp;|&nbsp; باقي: ${num(grandUnpaid)} ج</span>
         </div>
-        <div class="pdf-footer"><span>RICH ROSE — تقفيل ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 2 من 3</span></div>
+        <div class="pdf-footer"><span>RICH ROSE — تقفيل ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 2 من 4</span></div>
       </section>`;
 
       const p3 = `<section class="pdf-page">
@@ -3641,10 +4011,73 @@
           <div class="sign-box">اعتماد المالك (الأونر)</div>
           <div class="sign-box">إعداد ومراجعة المشرف: محمد أشرف</div>
         </div>
-        <div class="pdf-footer"><span>RICH ROSE — تقفيل ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 3 من 3</span></div>
+        <div class="pdf-footer"><span>RICH ROSE — تقفيل ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 3 من 4</span></div>
       </section>`;
 
-      return p1 + p2 + p3;
+
+      const cSellerRows = cashierData.sellers.length
+        ? cashierData.sellers.map((s, idx) => `<tr>
+            <td class="center"><strong>${idx + 1}</strong></td>
+            <td><strong>${esc(s.name)}</strong></td>
+            <td class="center">${s.count}</td>
+            <td class="num">${num(s.cash)} ج</td>
+            <td class="num">${num(s.visa)} ج</td>
+            <td class="num">${num(s.insta)} ج</td>
+            <td class="num"><strong>${num(s.total)} ج</strong></td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" class="center" style="color:#64748b;">لا توجد مبيعات مسجلة بأسماء بائعين في هذا الشهر</td></tr>';
+      const cUnassignedRow = cashierData.unassigned && cashierData.unassigned.count > 0
+        ? `<tr style="background:#f8fafc;">
+            <td class="center">—</td>
+            <td><em>مبيعات عامة (بدون اسم بائع)</em></td>
+            <td class="center">${cashierData.unassigned.count}</td>
+            <td class="num">${num(cashierData.unassigned.cash)} ج</td>
+            <td class="num">${num(cashierData.unassigned.visa)} ج</td>
+            <td class="num">${num(cashierData.unassigned.insta)} ج</td>
+            <td class="num"><strong>${num(cashierData.unassigned.total)} ج</strong></td>
+          </tr>`
+        : '';
+      const cDailyRows = cashierData.dailyRows.length
+        ? cashierData.dailyRows.map(r => `<tr>
+            <td class="center nowrap">${esc(r.date)}</td>
+            <td class="num">${num(r.cash)} ج</td>
+            <td class="num">${num(r.visa)} ج</td>
+            <td class="num">${num(r.insta)} ج</td>
+            <td class="num"><strong>${num(r.totalSales)} ج</strong></td>
+            <td class="num" style="color:#991b1b;">${num(r.expAll)} ج</td>
+            <td class="num"><strong>${num(r.drawer)} ج</strong></td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" class="center" style="color:#64748b;">لا توجد يوميات كاشير مسجلة لهذا الشهر</td></tr>';
+
+      const p4 = `<section class="pdf-page">
+        <h2 class="pdf-h2 top-zero">تقفيل الكاشير ومبيعات الشهر — شهر ${monthNum} (${esc(monthLabel)})</h2>
+        <p style="font-size:8.6pt;color:#475569;margin:0 0 8px 0;">مسحوب تلقائياً من سجل الكاشير واليوميات السحابي (${cashierData.daysCount} يوم مسجّل) • صافي الدرج = المبيعات كاش − مصروف كاش فقط.</p>
+        <div class="kpi-grid">
+          <div class="kpi green"><p class="lbl">إجمالي مبيعات الشهر</p><p class="val">${num(cashierData.totalSales)} ج</p><p class="meta">${cashierData.daysCount} أيام مسجلة</p></div>
+          <div class="kpi"><p class="lbl">مبيعات الكاش</p><p class="val">${num(cashierData.cash)} ج</p><p class="meta">مصروف كاش: ${num(cashierData.expCash)} ج</p></div>
+          <div class="kpi"><p class="lbl">فيزا / فوري + إنستا باي</p><p class="val">${num(cashierData.visa + cashierData.insta)} ج</p><p class="meta">فيزا: ${num(cashierData.visa)} • إنستا: ${num(cashierData.insta)}</p></div>
+          <div class="kpi amber"><p class="lbl">إجمالي المصروفات / الدرج</p><p class="val">${num(cashierData.expAll)} ج</p><p class="meta">صافي الدرج: ${num(cashierData.drawer)} ج</p></div>
+        </div>
+        <h2 class="pdf-h2">ترتيب البائعين في المبيعات (الأكثر مبيعاً أولاً)</h2>
+        <div class="pdf-table-wrap"><table>
+          <thead><tr><th class="center" style="width:7%;">#</th><th>البائع</th><th class="center" style="width:11%;">عدد البيعات</th><th class="num" style="width:14%;">كاش</th><th class="num" style="width:14%;">فيزا</th><th class="num" style="width:14%;">إنستا باي</th><th class="num" style="width:16%;">إجمالي المبيعات</th></tr></thead>
+          <tbody>${cSellerRows}${cUnassignedRow}</tbody>
+          <tfoot><tr><td colspan="2">الإجمالي الكلي لمبيعات الشهر</td><td class="center">${cashierData.sellers.reduce((a, s) => a + s.count, 0) + (cashierData.unassigned ? cashierData.unassigned.count : 0)}</td><td class="num">${num(cashierData.cash)} ج</td><td class="num">${num(cashierData.visa)} ج</td><td class="num">${num(cashierData.insta)} ج</td><td class="num">${num(cashierData.totalSales)} ج</td></tr></tfoot>
+        </table></div>
+        <h2 class="pdf-h2">ملخص يوميات الكاشير للشهر</h2>
+        <div class="pdf-table-wrap"><table>
+          <thead><tr><th class="center" style="width:16%;">التاريخ</th><th class="num">كاش</th><th class="num">فيزا</th><th class="num">إنستا باي</th><th class="num">إجمالي المبيعات</th><th class="num">المصروفات</th><th class="num">صافي الدرج</th></tr></thead>
+          <tbody>${cDailyRows}</tbody>
+          <tfoot><tr><td class="center">الإجمالي</td><td class="num">${num(cashierData.cash)} ج</td><td class="num">${num(cashierData.visa)} ج</td><td class="num">${num(cashierData.insta)} ج</td><td class="num">${num(cashierData.totalSales)} ج</td><td class="num" style="color:#991b1b;">${num(cashierData.expAll)} ج</td><td class="num">${num(cashierData.drawer)} ج</td></tr></tfoot>
+        </table></div>
+        <div class="sign-row">
+          <div class="sign-box">اعتماد المالك (الأونر)</div>
+          <div class="sign-box">إعداد ومراجعة المشرف: محمد أشرف</div>
+        </div>
+        <div class="pdf-footer"><span>RICH ROSE — تقفيل الكاشير ${esc(monthLabel)} (تحت إشراف محمد أشرف)</span><span>صفحة 4 من 4</span></div>
+      </section>`;
+
+      return p1 + p2 + p3 + p4;
     }
 
 
@@ -4241,27 +4674,39 @@ window.__rrPendingPush = false;
             }
             var blocked = data.blocked || {};
             var admins = data.admins || {};
+            var staffMap = data.staff || {};
             var isOwner = !!(profile && profile.id && admins[profile.id]);
+            var isStaff = !isOwner && !!(profile && profile.id && staffMap[profile.id]);
             if (profile && profile.id && blocked[profile.id]) {
+              document.body.classList.remove('staff-cashier-only');
               if (typeof window.__richRoseForceRole === 'function') window.__richRoseForceRole('viewer');
               showLock('⛔', 'تم إيقاف وصولك', 'تم إيقاف صلاحية المشاهدة لهذا الحساب من قِبل الإدارة.');
               return;
             }
-            if (data.enabled === false && !isOwner) {
+            if (data.enabled === false && !isOwner && !isStaff) {
+              document.body.classList.remove('staff-cashier-only');
               if (typeof window.__richRoseForceRole === 'function') window.__richRoseForceRole('viewer');
               showLock('🔒', 'رابط المشاهدة مغلق حالياً', 'تم إيقاف عرض البيانات مؤقتاً من قِبل الإدارة.');
               return;
             }
             var prevOwner = document.body.classList.contains('owner-unlocked');
+            var prevStaff = document.body.classList.contains('staff-cashier-only');
+            document.body.classList.toggle('staff-cashier-only', isStaff);
             if (typeof window.__richRoseForceRole === 'function') {
               window.__richRoseForceRole(isOwner ? 'admin' : 'viewer');
+            }
+            if (isStaff && !prevStaff) {
+              if (typeof switchTab === 'function') switchTab('cashier');
+              if (typeof window.__richRoseRefreshCashier === 'function') window.__richRoseRefreshCashier();
             }
             if (isOwner && !prevOwner && typeof window.__richRoseRefreshLV === 'function') {
               setTimeout(window.__richRoseRefreshLV, 200);
             }
             if (isOwner && !prevOwner && typeof window.showToast === 'function') {
               window.showToast('👑 تم فتح صلاحية الأونر لك (تحكم كامل)');
-            } else if (!isOwner && prevOwner && typeof window.showToast === 'function') {
+            } else if (isStaff && !prevStaff && typeof window.showToast === 'function') {
+              window.showToast('تم فتح وضع الستاف — الكاشير فقط');
+            } else if (!isOwner && !isStaff && (prevOwner || prevStaff) && typeof window.showToast === 'function') {
               window.showToast('👁️ تم إرجاع حسابك إلى وضع المشاهدة فقط');
             }
             hideLock();
@@ -4468,7 +4913,7 @@ window.__rrPendingPush = false;
       var ACCESS_PATH = '/rich_rose_access.json';
       var VIEWERS_PATH = '/rich_rose_viewers.json';
       var ONLINE_WINDOW_MS = 65000;
-      var accessState = { enabled: true, blocked: {}, admins: {} };
+      var accessState = { enabled: true, blocked: {}, admins: {}, staff: {} };
       var viewersMap = {};
 
       function getDbUrl() {
@@ -4506,6 +4951,7 @@ window.__rrPendingPush = false;
         var now = Date.now();
         var blocked = (accessState && accessState.blocked && typeof accessState.blocked === 'object') ? accessState.blocked : {};
         var admins = (accessState && accessState.admins && typeof accessState.admins === 'object') ? accessState.admins : {};
+        var staffMap = (accessState && accessState.staff && typeof accessState.staff === 'object') ? accessState.staff : {};
         var enabled = !(accessState && accessState.enabled === false);
 
         var list = [];
@@ -4515,12 +4961,19 @@ window.__rrPendingPush = false;
           var isOnline = (now - Number(v.lastSeen || 0)) <= ONLINE_WINDOW_MS;
           var isBlocked = !!blocked[id];
           var isOwner = !!admins[id];
-          list.push({ id: id, name: v.name || 'زائر بدون اسم', device: v.device || 'موبايل', lastSeen: Number(v.lastSeen || 0), isOnline: isOnline, isBlocked: isBlocked, isOwner: isOwner });
+          var isStaff = !isOwner && !!staffMap[id];
+          list.push({ id: id, name: v.name || 'زائر بدون اسم', device: v.device || 'موبايل', lastSeen: Number(v.lastSeen || 0), isOnline: isOnline, isBlocked: isBlocked, isOwner: isOwner, isStaff: isStaff });
         });
         Object.keys(admins).forEach(function(aid) {
           var exists = list.some(function(x) { return x.id === aid; });
           if (!exists && admins[aid]) {
             list.push({ id: aid, name: admins[aid].name || 'أونر', device: '—', lastSeen: Number(admins[aid].promotedAt || 0), isOnline: false, isBlocked: !!blocked[aid], isOwner: true });
+          }
+        });
+        Object.keys(staffMap).forEach(function(sid) {
+          var exists = list.some(function(x) { return x.id === sid; });
+          if (!exists && staffMap[sid]) {
+            list.push({ id: sid, name: staffMap[sid].name || 'ستاف', device: '—', lastSeen: Number(staffMap[sid].promotedAt || 0), isOnline: false, isBlocked: !!blocked[sid], isOwner: false, isStaff: true });
           }
         });
         Object.keys(blocked).forEach(function(bid) {
@@ -4583,28 +5036,40 @@ window.__rrPendingPush = false;
           return;
         }
         container.innerHTML = list.map(function(v) {
-          var roleBadge = v.isOwner ? '<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 6px;border-radius:999px;font-weight:800;margin-right:4px;">👑 أونر</span>' : '';
+          var roleBadge = v.isOwner
+            ? '<span style="background:#fef3c7;color:#92400e;font-size:9px;padding:1px 6px;border-radius:999px;font-weight:800;margin-right:4px;">👑 أونر</span>'
+            : (v.isStaff ? '<span style="background:#dbeafe;color:#1e40af;font-size:9px;padding:1px 6px;border-radius:999px;font-weight:800;margin-right:4px;">ستاف</span>' : '');
           var badge = v.isBlocked
             ? '<span style="color:#dc2626;font-weight:800;">محظور</span>'
             : (v.isOnline ? '<span style="color:#059669;font-weight:800;">متصل الآن</span>' : '<span style="color:#64748b;">غير متصل</span>');
-          var roleBtn = v.isBlocked ? '' : (v.isOwner
-            ? '<button type="button" class="lv-btn demote" data-lv-action="demote" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">إرجاع لمشاهد</button>'
-            : '<button type="button" class="lv-btn promote" data-lv-action="promote" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">⭐ أونر</button>');
+          var roleBtn = '';
+          if (!v.isBlocked) {
+            if (v.isOwner) {
+              roleBtn = '<button type="button" class="lv-btn demote" data-lv-action="demote" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">إرجاع لمشاهد</button>';
+            } else if (v.isStaff) {
+              roleBtn = '<button type="button" class="lv-btn promote" data-lv-action="promote" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">⭐ أونر</button>'
+                + '<button type="button" class="lv-btn demote" data-lv-action="demotestaff" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">إزالة ستاف</button>';
+            } else {
+              roleBtn = '<button type="button" class="lv-btn staff-btn" data-lv-action="promotestaff" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">👤 ستاف</button>'
+                + '<button type="button" class="lv-btn promote" data-lv-action="promote" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">⭐ أونر</button>';
+            }
+          }
           var blockBtn = v.isBlocked
             ? '<button type="button" class="lv-btn unblock" data-lv-action="unblock" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">إلغاء الحظر</button>'
             : '<button type="button" class="lv-btn block" data-lv-action="block" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">حظر</button>';
           var resetBtn = '<button type="button" class="lv-btn ghost" title="إعادة تعيين كلمة السر" data-lv-action="resetpin" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">🔑</button>';
-          var rowCls = v.isBlocked ? ' blocked' : (v.isOwner ? ' is-owner' : '');
+          var delBtn = '<button type="button" class="lv-btn block" style="background:#dc2626;color:#fff;padding:4px 8px;" title="حذف نهائياً من المشاهدين" data-lv-action="deleteviewer" data-lv-id="' + escapeHtml(v.id) + '" data-lv-name="' + escapeHtml(v.name) + '">✕</button>';
+          var rowCls = v.isBlocked ? ' blocked' : (v.isOwner ? ' is-owner' : (v.isStaff ? ' is-staff' : ''));
           return ''
-            + '<div class="lv-row' + rowCls + '" style="flex-wrap:wrap;">'
-            +   '<div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">'
-            +     '<span class="lv-dot ' + (v.isOnline && !v.isBlocked ? 'on' : 'off') + '"></span>'
-            +     '<div style="min-width:0;">'
-            +       '<div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(v.name) + roleBadge + '</div>'
-            +       '<div style="font-size:10px;color:#64748b;margin-top:1px;">' + badge + ' • ' + escapeHtml(v.device) + ' • ' + timeAgo(v.lastSeen) + '</div>'
+            + '<div class="lv-row' + rowCls + '" style="flex-direction:column;align-items:stretch;gap:7px;">'
+            +   '<div style="display:flex;align-items:flex-start;gap:9px;width:100%;">'
+            +     '<span class="lv-dot ' + (v.isOnline && !v.isBlocked ? 'on' : 'off') + '" style="margin-top:5px;flex-shrink:0;"></span>'
+            +     '<div style="min-width:0;flex:1;">'
+            +       '<div style="font-size:13.5px;font-weight:800;line-height:1.4;white-space:normal;word-break:break-word;">' + escapeHtml(v.name) + roleBadge + '</div>'
+            +       '<div style="font-size:10.5px;color:#64748b;margin-top:2px;">' + badge + ' • ' + escapeHtml(v.device) + ' • ' + timeAgo(v.lastSeen) + '</div>'
             +     '</div>'
             +   '</div>'
-            +   '<div style="display:flex;gap:5px;flex-shrink:0;">' + roleBtn + blockBtn + resetBtn + '</div>'
+            +   '<div style="display:flex;gap:5px;flex-wrap:wrap;width:100%;padding-right:17px;">' + roleBtn + blockBtn + resetBtn + delBtn + '</div>'
             + '</div>';
         }).join('');
       }
@@ -4622,7 +5087,7 @@ window.__rrPendingPush = false;
           fetch(url + VIEWERS_PATH + '?t=' + Date.now()).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
         ]).then(function(res) {
           if (res[0] && typeof res[0] === 'object') {
-            accessState = { enabled: res[0].enabled !== false, blocked: res[0].blocked || {}, admins: res[0].admins || {} };
+            accessState = { enabled: res[0].enabled !== false, blocked: res[0].blocked || {}, admins: res[0].admins || {}, staff: res[0].staff || {} };
           }
           viewersMap = (res[1] && typeof res[1] === 'object') ? res[1] : {};
           renderLiveViewers();
@@ -4681,7 +5146,7 @@ window.__rrPendingPush = false;
         if (toggleBtn) {
           toggleBtn.addEventListener('click', function() {
             var nextEnabled = accessState.enabled === false;
-            var next = { enabled: nextEnabled, blocked: Object.assign({}, accessState.blocked || {}), admins: Object.assign({}, accessState.admins || {}) };
+            var next = { enabled: nextEnabled, blocked: Object.assign({}, accessState.blocked || {}), admins: Object.assign({}, accessState.admins || {}), staff: Object.assign({}, accessState.staff || {}) };
             saveAccess(next, nextEnabled ? '✓ تم فتح رابط المشاهدة للجميع' : '🔒 تم إيقاف رابط المشاهدة للجميع');
           });
         }
@@ -4712,26 +5177,83 @@ window.__rrPendingPush = false;
             var name = btn.getAttribute('data-lv-name') || 'المشاهد';
             var nextBlocked = Object.assign({}, accessState.blocked || {});
             var nextAdmins = Object.assign({}, accessState.admins || {});
+            var nextStaff = Object.assign({}, accessState.staff || {});
+            var showLvConfirm = function(title, text, okLabel, okBg, onOk) {
+              var m = document.getElementById('lvConfirmModal');
+              var tEl = document.getElementById('lvConfirmTitle');
+              var pEl = document.getElementById('lvConfirmText');
+              var okBtn = document.getElementById('lvConfirmOkBtn');
+              var cancelBtn = document.getElementById('lvConfirmCancelBtn');
+              if (!m || !okBtn || !cancelBtn) { if (window.confirm(text)) onOk(); return; }
+              if (tEl) tEl.textContent = title;
+              if (pEl) pEl.textContent = text;
+              okBtn.textContent = okLabel || 'نعم، تأكيد';
+              okBtn.style.background = okBg || '#dc2626';
+              m.style.display = 'flex';
+              var cleanup = function() { m.style.display = 'none'; okBtn.onclick = null; cancelBtn.onclick = null; m.onclick = null; };
+              okBtn.onclick = function() { cleanup(); onOk(); };
+              cancelBtn.onclick = cleanup;
+              m.onclick = function(ev) { if (ev.target === m) cleanup(); };
+            };
             if (act === 'block') {
-              if (!confirm('متأكد إنك عايز تحظر "' + name + '"؟')) return;
+              showLvConfirm('تأكيد الحظر', 'متأكد إنك عايز تحظر "' + name + '" وتمنعه من فتح الرابط؟', 'نعم، حظر', '#dc2626', function() {
               nextBlocked[id] = { name: name, blockedAt: Date.now() };
               delete nextAdmins[id];
-              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins }, '⛔ تم حظر "' + name + '"');
+              delete nextStaff[id];
+              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم حظر "' + name + '"');
+              });
             } else if (act === 'unblock') {
               delete nextBlocked[id];
-              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins }, '✓ تم إلغاء حظر "' + name + '"');
+              if (!viewersMap[id]) {
+                viewersMap[id] = { name: name, device: '—', lastSeen: 0 };
+                fetch(getDbUrl() + '/rich_rose_viewers/' + encodeURIComponent(id) + '.json', {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(viewersMap[id])
+                }).catch(function() {});
+              }
+              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم إلغاء حظر "' + name + '" — تقدر تحذفه من زر ✕ لو حبيت');
             } else if (act === 'promote') {
               delete nextBlocked[id];
+              delete nextStaff[id];
               nextAdmins[id] = { name: name, promotedAt: Date.now() };
-              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins }, '👑 تم ترقية "' + name + '" إلى أونر (تحكم كامل)');
+              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم ترقية "' + name + '" إلى أونر (تحكم كامل)');
             } else if (act === 'demote') {
               delete nextAdmins[id];
-              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins }, '👁️ تم إرجاع "' + name + '" لمشاهد فقط');
+              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم إرجاع "' + name + '" لمشاهد فقط');
+            } else if (act === 'promotestaff') {
+              delete nextBlocked[id];
+              delete nextAdmins[id];
+              nextStaff[id] = { name: name, promotedAt: Date.now() };
+              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم إعطاء "' + name + '" صلاحية ستاف (الكاشير فقط)');
+            } else if (act === 'demotestaff') {
+              delete nextStaff[id];
+              saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم إرجاع "' + name + '" لمشاهد فقط');
             } else if (act === 'resetpin') {
-              if (!confirm('هل تريد مسح كلمة السر لحساب "' + name + '"؟ (سيتمكن من اختيار كلمة سر جديدة عند الدخول القادم مع الاحتفاظ بصلاحياته)')) return;
-              fetch(getDbUrl() + '/rich_rose_accounts/' + encodeURIComponent(id) + '.json', { method: 'DELETE' })
-                .then(function() { toast('🔑 تم مسح كلمة سر "' + name + '" — يقدر يسجّل كلمة سر جديدة بنفس الاسم', false); })
-                .catch(function() { toast('تعذّر المسح — تأكد من الإنترنت', true); });
+              showLvConfirm('إعادة تعيين كلمة السر', 'هل تريد مسح كلمة السر لحساب "' + name + '"؟ (هيقدر يعمل كلمة سر جديدة بنفس الاسم وصلاحياته زي ما هي)', 'مسح كلمة السر', '#0284c7', function() {
+                fetch(getDbUrl() + '/rich_rose_accounts/' + encodeURIComponent(id) + '.json', { method: 'DELETE' })
+                  .then(function() { toast('🔑 تم مسح كلمة سر "' + name + '" — يقدر يسجّل كلمة سر جديدة بنفس الاسم', false); })
+                  .catch(function() { toast('تعذّر المسح — تأكد من الإنترنت', true); });
+              });
+            } else if (act === 'deleteviewer') {
+              showLvConfirm('حذف نهائي من المشاهدين', 'متأكد إنك عايز تحذف "' + name + '" نهائياً من سجل المشاهدات وقائمة الحظر والحسابات؟ (لن يظهر في القائمة بعد الآن)', 'نعم، احذف نهائياً', '#dc2626', function() {
+                var _u = getDbUrl();
+                delete nextBlocked[id];
+                delete nextAdmins[id];
+                delete nextStaff[id];
+                delete viewersMap[id];
+                // Update UI immediately
+                accessState = { enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff };
+                renderLiveViewers();
+                Promise.all([
+                  fetch(_u + '/rich_rose_viewers/' + encodeURIComponent(id) + '.json', { method: 'DELETE' }),
+                  fetch(_u + '/rich_rose_accounts/' + encodeURIComponent(id) + '.json', { method: 'DELETE' })
+                ]).then(function() {
+                  saveAccess({ enabled: accessState.enabled !== false, blocked: nextBlocked, admins: nextAdmins, staff: nextStaff }, 'تم حذف "' + name + '" نهائياً من السجل');
+                }).catch(function() {
+                  toast('تعذّر الحذف — تأكد من الإنترنت', true);
+                });
+              });
             }
           });
         }
@@ -4811,5 +5333,901 @@ window.__rrPendingPush = false;
       setTimeout(refreshBackupBadge, 1500);
     })();
   </script>
+
+  <!-- Single-Page A4 Print Replica: الورد الشفاف -->
+  <div id="rrPrintOverlay" role="dialog" aria-modal="true" aria-label="طباعة الورد الشفاف">
+    <div class="rr-print-card">
+      <div class="rr-no-print mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+        <div class="text-xs font-bold text-slate-600">ورقة واحدة A4 مطابقة لتصميم «الورد الشفاف» — اضغط «تحميل نسخة PDF» لحفظها على تليفونك وإرسالها على واتساب</div>
+        <div class="flex gap-2">
+          <button type="button" id="rrDoPrintBtn" class="rounded-xl bg-slate-900 px-4 py-1.5 text-xs font-extrabold text-white hover:bg-slate-800">📥 تحميل نسخة PDF</button>
+          <button type="button" id="rrClosePrintBtn" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">✕ إغلاق</button>
+        </div>
+      </div>
+      <div id="rrPrintBody"></div>
+    </div>
+  </div>
+
+
+  <script>
+    (function() {
+      var DB_URL = 'https://rich-rose-4697c-default-rtdb.firebaseio.com';
+      var DAILY_ROOT = '/rich_rose_daily';
+      var SETTINGS_PATH = '/rich_rose_daily_settings.json';
+      var activeDate = todayISO();
+      var allDays = {};
+      var dailySettings = { leaderWa: '' };
+
+      function normalizeWaPhone(raw) {
+        var digits = String(raw || '').replace(/[^0-9]/g, '');
+        if (!digits) return '';
+        if (digits.indexOf('00') === 0) digits = digits.slice(2);
+        if (digits.length === 11 && digits.charAt(0) === '0') digits = '2' + digits;
+        return digits;
+      }
+
+      function buildDiffInfo(counted, drawer) {
+        if (counted === null || counted === undefined || isNaN(Number(counted))) {
+          return { status: 'none', diff: 0, text: 'لم يُسجَّل جرد الدرج بعد', cls: 'bg-slate-100 text-slate-600' };
+        }
+        var diff = Math.round((Number(counted) - Number(drawer)) * 100) / 100;
+        if (Math.abs(diff) < 0.01) {
+          return { status: 'match', diff: 0, text: '✅ مطابق تماماً — لا يوجد عجز أو زيادة', cls: 'bg-emerald-100 text-emerald-800' };
+        }
+        if (diff < 0) {
+          return { status: 'short', diff: diff, text: '⚠️ عجز ناقص في الدرج: ' + numFmt(Math.abs(diff)) + ' ج', cls: 'bg-rose-100 text-rose-800' };
+        }
+        return { status: 'over', diff: diff, text: '⬆️ عجز زيادة في الدرج: ' + numFmt(diff) + ' ج', cls: 'bg-amber-100 text-amber-800' };
+      }
+
+      function buildWaSummaryText(d, t) {
+        var info = buildDiffInfo(d.counted, t.drawer);
+        var sellersMap = {};
+        d.entries.forEach(function(e) { if (e.by) sellersMap[e.by] = true; });
+        var sellers = Object.keys(sellersMap).join('، ') || getActorName();
+        var lines = [
+          'ملخص يومية RICH ROSE — الورد الشفاف',
+          'التاريخ: ' + activeDate,
+          'البائعين/المسجلين: ' + sellers,
+          '-------------------------',
+          'المبيعات (كاش): ' + numFmt(t.cash) + ' ج',
+          'الفيزا (فوري): ' + numFmt(t.visa) + ' ج',
+          'إنستا باي: ' + numFmt(t.insta) + ' ج',
+          'إجمالي المبيعات (كاش+فيزا+إنستا): ' + numFmt(t.cash + t.visa + t.insta) + ' ج',
+          '-------------------------',
+          'مصروف كاش (من الدرج): ' + numFmt(t.expCash) + ' ج',
+          'مصروف تحويل (خارج الدرج): ' + numFmt(t.expTrans) + ' ج',
+          'آجل موردين (خارج الدرج): ' + numFmt(t.credit) + ' ج',
+          'إجمالي المصروفات: ' + numFmt(t.expAll) + ' ج',
+          '-------------------------',
+          'صافي الدرج المتوقع: ' + numFmt(t.drawer) + ' ج'
+        ];
+        if (d.counted !== null) {
+          lines.push('الفعلي المعدود في الدرج: ' + numFmt(d.counted) + ' ج');
+          lines.push('النتيجة: ' + info.text);
+          if (d.countedBy) lines.push('قفل الجرد: ' + d.countedBy);
+        }
+        lines.push('الحالة: ' + (d.approved ? ('معتمدة (' + (d.approvedBy || 'الإدارة') + ')') : 'بانتظار اعتماد التيم ليدر'));
+        return lines.join('\n');
+      }
+
+      function openWhatsAppReport() {
+        var d = dayObj(activeDate);
+        var t = totals(d);
+        var txt = buildWaSummaryText(d, t);
+        var phone = normalizeWaPhone(dailySettings.leaderWa);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function() {});
+        }
+        if (phone) {
+          window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(txt), '_blank');
+          notify('تم فتح واتساب التيم ليدر بالملخص جاهز');
+        } else {
+          notify('تم نسخ الملخص! أضف رقم واتساب التيم ليدر في الإعدادات ليفتح مباشرة');
+          prompt('انسخ ملخص اليومية وأرسله للـ Team Leader:', txt);
+        }
+      }
+
+      function todayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function shiftISO(iso, delta) {
+        var p = iso.split('-');
+        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        d.setDate(d.getDate() + delta);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function numFmt(n) {
+        var x = Number(n || 0);
+        return isFinite(x) ? x.toLocaleString('en-US', { maximumFractionDigits: 2 }) : '0';
+      }
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function isStaffOnly() { return document.body.classList.contains('staff-cashier-only'); }
+      function getActorName() {
+        var keys = ['rich_rose_viewer_account_v2', 'rich_rose_viewer_profile'];
+        for (var i = 0; i < keys.length; i++) {
+          try {
+            var raw = localStorage.getItem(keys[i]);
+            if (raw) {
+              var obj = JSON.parse(raw);
+              if (obj && obj.name && String(obj.name).trim()) return String(obj.name).trim();
+            }
+          } catch (e) {}
+        }
+        return isStaffOnly() ? 'ستاف' : 'محمد أشرف (Branch Manager)';
+      }
+      function timeNow() {
+        return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      }
+      function notify(msg) {
+        if (typeof window.showToast === 'function') window.showToast(msg);
+      }
+      function dayObj(iso) {
+        var d = allDays[iso];
+        if (!d || typeof d !== 'object') return { entries: [], counted: null, countedBy: '', approved: false };
+        var arr = Array.isArray(d.entries) ? d.entries : (d.entries && typeof d.entries === 'object' ? Object.keys(d.entries).map(function(k) { return d.entries[k]; }) : []);
+        return {
+          entries: arr.filter(function(x) { return x && typeof x === 'object'; }),
+          counted: (d.counted === null || d.counted === undefined || d.counted === '') ? null : Number(d.counted),
+          countedBy: d.countedBy || '',
+          countedAt: d.countedAt || 0,
+          approved: !!d.approved,
+          approvedBy: d.approvedBy || '',
+          approvedAt: d.approvedAt || 0
+        };
+      }
+      function totals(d) {
+        var cash = 0, visa = 0, insta = 0, expCash = 0, expTrans = 0, credit = 0;
+        d.entries.forEach(function(e) {
+          var a = Number(e.amount || 0);
+          if (e.type === 'cash') cash += a;
+          else if (e.type === 'visa') visa += a;
+          else if (e.type === 'insta') insta += a;
+          else if (e.type === 'exp_cash') expCash += a;
+          else if (e.type === 'exp_trans') expTrans += a;
+          else if (e.type === 'credit') credit += a;
+        });
+        return { cash: cash, visa: visa, insta: insta, expCash: expCash, expTrans: expTrans, credit: credit, expAll: expCash + expTrans, drawer: cash - expCash };
+      }
+      function typeMeta(t) {
+        if (t === 'cash') return { label: 'المبيعات (كاش)', cls: 'bg-emerald-100 text-emerald-800' };
+        if (t === 'visa') return { label: 'الفيزا', cls: 'bg-blue-100 text-blue-800' };
+        if (t === 'insta') return { label: 'إنستا باي', cls: 'bg-indigo-100 text-indigo-800' };
+        if (t === 'exp_cash') return { label: 'مصروفات', cls: 'bg-rose-100 text-rose-800' };
+        if (t === 'exp_trans') return { label: 'مصروف تحويل', cls: 'bg-rose-50 text-rose-700' };
+        if (t === 'credit') return { label: 'آجل موردين', cls: 'bg-amber-100 text-amber-800' };
+        return { label: t, cls: 'bg-slate-100 text-slate-700' };
+      }
+      function setSync(txt) {
+        var el = document.getElementById('rrSyncStatus');
+        if (el) el.textContent = txt;
+      }
+      function getMonthKey() {
+        var ms = document.getElementById('monthSelector');
+        if (ms && ms.value && /^\d{4}-\d{2}$/.test(ms.value)) return ms.value;
+        return activeDate.slice(0, 7);
+      }
+
+      function getMonthCashierData(mk) {
+        var key = (mk && /^\d{4}-\d{2}$/.test(mk)) ? mk : getMonthKey();
+        var cash = 0, visa = 0, insta = 0, expCash = 0, expTrans = 0, credit = 0, daysCount = 0;
+        var sellersMap = {};
+        var unassigned = { name: 'بدون اسم', count: 0, cash: 0, visa: 0, insta: 0, total: 0, entries: [] };
+        var dailyRows = [];
+        var dates = Object.keys(allDays || {}).filter(function(iso) { return iso.slice(0, 7) === key; }).sort();
+        dates.forEach(function(iso) {
+          var d = dayObj(iso);
+          if (!d.entries.length) return;
+          daysCount++;
+          var t = totals(d);
+          cash += t.cash; visa += t.visa; insta += t.insta;
+          expCash += t.expCash; expTrans += t.expTrans; credit += t.credit;
+          dailyRows.push({ date: iso, cash: t.cash, visa: t.visa, insta: t.insta, totalSales: t.cash + t.visa + t.insta, expAll: t.expAll, drawer: t.drawer });
+          d.entries.forEach(function(e) {
+            if (e.type !== 'cash' && e.type !== 'visa' && e.type !== 'insta') return;
+            var a = Number(e.amount || 0);
+            var rawBy = String(e.by || '').trim();
+            var rec = { date: iso, at: e.at || '', by: rawBy, type: e.type, note: e.note || '', ref: e.ref || '', amount: a };
+            if (!rawBy) {
+              unassigned.count++;
+              unassigned.total += a;
+              unassigned[e.type] += a;
+              unassigned.entries.push(rec);
+              return;
+            }
+            var norm = normalizeArName(rawBy);
+            if (!sellersMap[norm]) sellersMap[norm] = { key: norm, name: rawBy, count: 0, cash: 0, visa: 0, insta: 0, total: 0, entries: [] };
+            var s = sellersMap[norm];
+            s.count++;
+            s.total += a;
+            s[e.type] += a;
+            s.entries.push(rec);
+          });
+        });
+        var sellers = Object.keys(sellersMap).map(function(k) { return sellersMap[k]; }).sort(function(a, b) {
+          return b.total - a.total || b.count - a.count;
+        });
+        return {
+          monthKey: key,
+          daysCount: daysCount,
+          cash: cash, visa: visa, insta: insta, totalSales: cash + visa + insta,
+          expCash: expCash, expTrans: expTrans, credit: credit, expAll: expCash + expTrans,
+          drawer: cash - expCash,
+          sellers: sellers,
+          unassigned: unassigned,
+          dailyRows: dailyRows
+        };
+      }
+      window.__richRoseGetMonthCashierData = getMonthCashierData;
+
+      var activeSellerFilter = '__all__';
+      function openSellerModal(filterKey) {
+        var modal = document.getElementById('rrSellerModal');
+        if (!modal) return;
+        activeSellerFilter = filterKey || '__all__';
+        renderSellerModal();
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+      function closeSellerModal() {
+        var modal = document.getElementById('rrSellerModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
+      function renderSellerModal() {
+        var data = getMonthCashierData(getMonthKey());
+        var titleEl = document.getElementById('rrSellerModalTitle');
+        var subEl = document.getElementById('rrSellerModalSub');
+        var tabsEl = document.getElementById('rrSellerModalTabs');
+        var kpisEl = document.getElementById('rrSellerModalKpis');
+        var bodyEl = document.getElementById('rrSellerModalBody');
+        if (!tabsEl || !kpisEl || !bodyEl) return;
+
+        var tabs = [{ key: '__all__', label: 'الكل (' + numFmt(data.totalSales) + ' ج)' }];
+        data.sellers.forEach(function(s) {
+          tabs.push({ key: s.key, label: s.name + ' (' + numFmt(s.total) + ' ج)' });
+        });
+        if (data.unassigned.count > 0) {
+          tabs.push({ key: '__unassigned__', label: 'بدون اسم (' + numFmt(data.unassigned.total) + ' ج)' });
+        }
+        tabsEl.innerHTML = tabs.map(function(tb) {
+          var on = activeSellerFilter === tb.key;
+          return '<button type="button" data-rr-mtab="' + esc(tb.key) + '" class="rounded-full px-3 py-1.5 text-[11px] font-extrabold transition ' + (on ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') + '">' + esc(tb.label) + '</button>';
+        }).join('');
+
+        var rows = [];
+        var cSum = 0, vSum = 0, iSum = 0, tSum = 0;
+        var labelName = 'كل البائعين';
+        if (activeSellerFilter === '__all__') {
+          data.sellers.forEach(function(s) { rows = rows.concat(s.entries); });
+          rows = rows.concat(data.unassigned.entries);
+          cSum = data.cash; vSum = data.visa; iSum = data.insta; tSum = data.totalSales;
+        } else if (activeSellerFilter === '__unassigned__') {
+          rows = data.unassigned.entries.slice();
+          cSum = data.unassigned.cash; vSum = data.unassigned.visa; iSum = data.unassigned.insta; tSum = data.unassigned.total;
+          labelName = 'مبيعات عامة (بدون اسم بائع)';
+        } else {
+          var found = data.sellers.find(function(s) { return s.key === activeSellerFilter; });
+          if (found) {
+            rows = found.entries.slice();
+            cSum = found.cash; vSum = found.visa; iSum = found.insta; tSum = found.total;
+            labelName = found.name;
+          }
+        }
+        rows.sort(function(a, b) {
+          return b.date.localeCompare(a.date) || String(b.at).localeCompare(String(a.at));
+        });
+
+        if (titleEl) titleEl.textContent = 'تفاصيل مبيعات: ' + labelName;
+        if (subEl) subEl.textContent = 'شهر ' + data.monthKey + ' • ' + rows.length + ' بيعة مسجلة';
+        kpisEl.innerHTML = ''
+          + '<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-center"><div class="text-[10px] font-bold text-emerald-800">الإجمالي</div><div class="mt-0.5 text-sm font-extrabold text-emerald-900">' + numFmt(tSum) + ' ج</div></div>'
+          + '<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center"><div class="text-[10px] font-bold text-slate-500">كاش</div><div class="mt-0.5 text-sm font-extrabold text-emerald-700">' + numFmt(cSum) + ' ج</div></div>'
+          + '<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center"><div class="text-[10px] font-bold text-slate-500">فيزا / فوري</div><div class="mt-0.5 text-sm font-extrabold text-blue-700">' + numFmt(vSum) + ' ج</div></div>'
+          + '<div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center"><div class="text-[10px] font-bold text-slate-500">إنستا باي</div><div class="mt-0.5 text-sm font-extrabold text-indigo-700">' + numFmt(iSum) + ' ج</div></div>';
+
+        if (!rows.length) {
+          bodyEl.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-xs font-semibold text-slate-400">لا توجد مبيعات مسجلة في هذا الفلتر</td></tr>';
+        } else {
+          bodyEl.innerHTML = rows.map(function(r) {
+            var m = typeMeta(r.type);
+            var refTxt = r.ref ? (' • مرجع: ' + esc(r.ref)) : '';
+            return '<tr>'
+              + '<td class="px-2.5 py-2 font-bold text-slate-700 whitespace-nowrap" dir="ltr">' + esc(r.date) + '</td>'
+              + '<td class="px-2.5 py-2 text-slate-500 whitespace-nowrap">' + esc(r.at || '—') + '</td>'
+              + '<td class="px-2.5 py-2 font-bold text-slate-800 whitespace-nowrap">' + esc(r.by || 'بدون اسم') + '</td>'
+              + '<td class="px-2.5 py-2 whitespace-nowrap"><span class="inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold ' + m.cls + '">' + m.label + '</span></td>'
+              + '<td class="px-2.5 py-2 text-slate-700">' + esc(r.note || '—') + refTxt + '</td>'
+              + '<td class="px-2.5 py-2 text-left font-extrabold text-slate-900 whitespace-nowrap">' + numFmt(r.amount) + ' ج</td>'
+              + '</tr>';
+          }).join('');
+        }
+      }
+
+      function renderDashMonthly() {
+        var data = getMonthCashierData(getMonthKey());
+        var lbl = document.getElementById('rrDashMonthLabel');
+        var sub = document.getElementById('rrDashSub');
+        if (lbl) lbl.textContent = data.monthKey;
+        if (sub) sub.textContent = data.daysCount ? ('مجموع ' + data.daysCount + ' يوم مسجّل سحابياً لهذا الشهر') : 'لا توجد يوميات مسجلة بعد لهذا الشهر';
+        var pairs = [['rrDashTotalSales', data.totalSales], ['rrDashCash', data.cash], ['rrDashVisa', data.visa], ['rrDashInsta', data.insta], ['rrDashExp', data.expAll], ['rrDashDrawer', data.drawer]];
+        pairs.forEach(function(p) {
+          var el = document.getElementById(p[0]);
+          if (el) el.textContent = numFmt(p[1]) + ' ج';
+        });
+
+        var lbMonth = document.getElementById('rrLbMonthLabel');
+        if (lbMonth) lbMonth.textContent = data.monthKey;
+        var lbBody = document.getElementById('rrLbBody');
+        var lbUn = document.getElementById('rrLbUnassigned');
+        if (lbBody) {
+          if (!data.sellers.length) {
+            lbBody.innerHTML = '<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-4 text-center text-xs font-semibold text-slate-400">لا توجد مبيعات مسجلة بأسماء بائعين هذا الشهر بعد</div>';
+          } else {
+            var medals = ['🥇', '🥈', '🥉'];
+            lbBody.innerHTML = data.sellers.map(function(s, idx) {
+              var badge = medals[idx] || ('#' + (idx + 1));
+              var ring = idx === 0 ? 'border-amber-300 bg-amber-50/70' : (idx === 1 ? 'border-slate-300 bg-slate-50' : 'border-slate-200 bg-white');
+              var pct = data.totalSales > 0 ? Math.round((s.total / data.totalSales) * 100) : 0;
+              return '<button type="button" data-rr-seller="' + esc(s.key) + '" class="flex w-full items-center justify-between gap-3 rounded-xl border ' + ring + ' px-3.5 py-2.5 text-right transition hover:border-emerald-400 hover:bg-emerald-50/40">'
+                + '<div class="flex min-w-0 items-center gap-2.5">'
+                +   '<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-sm font-extrabold shadow-sm">' + badge + '</span>'
+                +   '<div class="min-w-0">'
+                +     '<div class="truncate text-sm font-extrabold text-slate-900">' + esc(s.name) + '</div>'
+                +     '<div class="text-[11px] text-slate-500">' + s.count + ' بيعة • كاش ' + numFmt(s.cash) + ' • فيزا ' + numFmt(s.visa) + ' • إنستا ' + numFmt(s.insta) + '</div>'
+                +   '</div>'
+                + '</div>'
+                + '<div class="shrink-0 text-left">'
+                +   '<div class="text-sm font-extrabold text-emerald-700">' + numFmt(s.total) + ' ج</div>'
+                +   '<div class="text-[10px] font-bold text-slate-400">' + pct + '% من المبيعات</div>'
+                + '</div>'
+                + '</button>';
+            }).join('');
+          }
+        }
+        if (lbUn) {
+          if (data.unassigned.count > 0) {
+            lbUn.classList.remove('hidden');
+            lbUn.innerHTML = '<button type="button" data-rr-seller="__unassigned__" class="flex w-full items-center justify-between gap-2 text-right hover:text-emerald-700">'
+              + '<span>مبيعات عامة (بدون اسم بائع) — ' + data.unassigned.count + ' بيعة</span>'
+              + '<strong>' + numFmt(data.unassigned.total) + ' ج ←</strong></button>';
+          } else {
+            lbUn.classList.add('hidden');
+            lbUn.innerHTML = '';
+          }
+        }
+      }
+
+      function renderDaysStrip() {
+        var strip = document.getElementById('rrDaysStrip');
+        if (!strip) return;
+        var p = activeDate.split('-');
+        var y = Number(p[0]), m = Number(p[1]);
+        var count = new Date(y, m, 0).getDate();
+        var html = '';
+        for (var i = 1; i <= count; i++) {
+          var ds = String(i).padStart(2, '0');
+          var iso = y + '-' + String(m).padStart(2, '0') + '-' + ds;
+          var has = dayObj(iso).entries.length > 0;
+          var cls = 'rr-day-pill' + (iso === activeDate ? ' active' : '') + (has ? ' has-data' : '');
+          html += '<button type="button" class="' + cls + '" data-rr-day="' + iso + '">' + ds + '</button>';
+        }
+        strip.innerHTML = html;
+      }
+
+      function renderPrint() {
+        var box = document.getElementById('rrPrintBody');
+        if (!box) return;
+        var d = dayObj(activeDate);
+        var t = totals(d);
+        var cashRows = d.entries.filter(function(e) { return e.type === 'cash'; });
+        var visaRows = d.entries.filter(function(e) { return e.type === 'visa' || e.type === 'insta'; });
+        var expRows = d.entries.filter(function(e) { return e.type === 'exp_cash' || e.type === 'exp_trans'; });
+
+        function rowsHtml(start, totalRows, arr, showTag) {
+          var h = '';
+          for (var i = 0; i < totalRows; i++) {
+            var it = arr[i];
+            var txt = it ? (esc(it.note || '') + (showTag && it.type === 'insta' ? ' (إنستا)' : '') + (showTag && it.type === 'exp_trans' ? ' (تحويل)' : '')) : '';
+            var amt = it ? numFmt(it.amount) : '';
+            h += '<tr><td style="width:26px;text-align:center;">' + (start + i) + '</td><td>' + txt + '</td><td style="width:64px;text-align:center;font-weight:700;">' + amt + '</td></tr>';
+          }
+          return h;
+        }
+
+        box.innerHTML = ''
+          + '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:6px;margin-bottom:8px;">'
+          +   '<h3 style="margin:0;font-size:16px;font-weight:800;">الورد الشفاف — RICH ROSE</h3>'
+          +   '<div style="font-size:12px;font-weight:700;">التاريخ : ' + esc(activeDate) + '</div>'
+          + '</div>'
+          + '<div class="rr-print-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start;">'
+          +   '<table class="rr-ptbl">'
+          +     '<thead><tr><th>رقم</th><th>المبيعات</th><th>المبلغ</th></tr></thead>'
+          +     '<tbody>' + rowsHtml(1, Math.max(24, cashRows.length), cashRows, false) + '</tbody>'
+          +     '<tfoot><tr><td colspan="2">إجمالي المبيعات (كاش)</td><td style="text-align:center;">' + numFmt(t.cash) + '</td></tr></tfoot>'
+          +   '</table>'
+          +   '<div style="display:flex;flex-direction:column;gap:8px;">'
+          +     '<table class="rr-ptbl">'
+          +       '<thead><tr><th>رقم</th><th>الفيزا</th><th>المبلغ</th></tr></thead>'
+          +       '<tbody>' + rowsHtml(26, Math.max(12, visaRows.length), visaRows, true) + '</tbody>'
+          +       '<tfoot><tr><td colspan="2">إجمالي الفيزا (فوري + إنستا)</td><td style="text-align:center;">' + numFmt(t.visa + t.insta) + '</td></tr></tfoot>'
+          +     '</table>'
+          +     '<table class="rr-ptbl">'
+          +       '<thead><tr><th>رقم</th><th>المصروفات</th><th>المبلغ</th></tr></thead>'
+          +       '<tbody>' + rowsHtml(1, Math.max(10, expRows.length), expRows, true) + '</tbody>'
+          +       '<tfoot><tr><td colspan="2">إجمالي المصروفات</td><td style="text-align:center;">' + numFmt(t.expAll) + '</td></tr></tfoot>'
+          +     '</table>'
+          +   '</div>'
+          + '</div>'
+          + (function() {
+              var info = buildDiffInfo(d.counted, t.drawer);
+              var sellersMap = {};
+              d.entries.forEach(function(e) { if (e.by) sellersMap[e.by] = true; });
+              var sellers = Object.keys(sellersMap).join('، ') || '—';
+              return ''
+                + '<div style="margin-top:7px;border:1.5px solid #0f172a;border-radius:4px;padding:6px 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;font-size:9.5px;background:#f8fafc;">'
+                +   '<div>المبيعات كاش<br><strong>' + numFmt(t.cash) + ' ج</strong></div>'
+                +   '<div>الفيزا (فوري)<br><strong>' + numFmt(t.visa) + ' ج</strong></div>'
+                +   '<div>إنستا باي<br><strong>' + numFmt(t.insta) + ' ج</strong></div>'
+                +   '<div>إجمالي المبيعات<br><strong>' + numFmt(t.cash + t.visa + t.insta) + ' ج</strong></div>'
+                +   '<div>مصروف كاش<br><strong>' + numFmt(t.expCash) + ' ج</strong></div>'
+                +   '<div>مصروف تحويل<br><strong>' + numFmt(t.expTrans) + ' ج</strong></div>'
+                +   '<div>آجل موردين<br><strong>' + numFmt(t.credit) + ' ج</strong></div>'
+                +   '<div>إجمالي المصروفات<br><strong>' + numFmt(t.expAll) + ' ج</strong></div>'
+                + '</div>'
+                + '<div style="margin-top:6px;border:1.5px solid #0f172a;border-radius:4px;padding:6px 10px;background:#fff;font-size:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;">'
+                +   '<div><strong>ملخص التقفيل (واتساب):</strong> صافي الدرج المتوقع <strong>' + numFmt(t.drawer) + ' ج</strong> • الفعلي المعدود <strong>' + (d.counted !== null ? (numFmt(d.counted) + ' ج') : '—') + '</strong></div>'
+                +   '<div><strong>النتيجة:</strong> ' + esc(info.text) + '</div>'
+                +   '<div><strong>البائعون:</strong> ' + esc(sellers) + ' • <strong>الحالة:</strong> ' + (d.approved ? ('معتمدة (' + esc(d.approvedBy || 'الإدارة') + ')') : 'بانتظار الاعتماد') + '</div>'
+                + '</div>';
+            })();
+      }
+
+
+      function normalizeArName(s) {
+        return String(s || '').trim().toLowerCase()
+          .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+          .replace(/\s+/g, ' ');
+      }
+      function renderMyStaffCard() {
+        var box = document.getElementById('rrMyCardBody');
+        var mEl = document.getElementById('rrMyCardMonth');
+        if (!box || !isStaffOnly()) return;
+        var salesBox = document.getElementById('rrMySalesSummary');
+        if (salesBox) {
+          var mData = getMonthCashierData(mk);
+          var mine = mData.sellers.find(function(s) {
+            return s.key === me || (s.key && me && (s.key.indexOf(me) !== -1 || me.indexOf(s.key) !== -1));
+          }) || { count: 0, cash: 0, visa: 0, insta: 0, total: 0 };
+          salesBox.innerHTML = ''
+            + '<div class="rounded-xl border border-emerald-300 bg-white p-3 shadow-sm">'
+            +   '<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">'
+            +     '<div>'
+            +       '<div class="text-[11px] font-bold text-slate-500">إجمالي مبيعاتك الشهر ده لحد دلوقتي</div>'
+            +       '<div class="mt-0.5 text-lg font-extrabold text-emerald-700">' + numFmt(mine.total) + ' ج</div>'
+            +     '</div>'
+            +     '<span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-extrabold text-emerald-800">' + mine.count + ' بيعة</span>'
+            +   '</div>'
+            +   '<div class="mt-2 grid grid-cols-3 gap-1.5 text-center text-[10.5px]">'
+            +     '<div class="rounded-lg bg-slate-50 py-1.5 font-bold text-slate-700">كاش<br><strong class="text-emerald-700">' + numFmt(mine.cash) + ' ج</strong></div>'
+            +     '<div class="rounded-lg bg-slate-50 py-1.5 font-bold text-slate-700">فيزا / فوري<br><strong class="text-blue-700">' + numFmt(mine.visa) + ' ج</strong></div>'
+            +     '<div class="rounded-lg bg-slate-50 py-1.5 font-bold text-slate-700">إنستا باي<br><strong class="text-indigo-700">' + numFmt(mine.insta) + ' ج</strong></div>'
+            +   '</div>'
+            + '</div>';
+        }
+
+        if (typeof state === 'undefined' || !state || !Array.isArray(state.employees)) {
+          box.innerHTML = '<div class="text-xs text-slate-500">جاري تحميل بياناتك...</div>';
+          return;
+        }
+        var mk = state.currentMonthKey || getMonthKey();
+        if (mEl) mEl.textContent = (typeof formatMonthLabel === 'function') ? formatMonthLabel(mk) : mk;
+        var me = normalizeArName(getActorName());
+        var emp = state.employees.find(function(e) {
+          var en = normalizeArName(e.name);
+          return en && me && (en === me || en.indexOf(me) !== -1 || me.indexOf(en) !== -1);
+        });
+        if (!emp) {
+          box.innerHTML = '<div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-900">لم يتم ربط حسابك «' + esc(getActorName()) + '» بكارت موظف بعد — تأكد مع Branch Manager إن اسم حسابك مطابق لاسمك في الاستاف.</div>';
+          return;
+        }
+        var st = (typeof getEmployeeStats === 'function') ? getEmployeeStats(emp) : { leavesTaken: 0, totalAllowance: 0, leavesLeft: 0, totalAdvances: 0, totalDeductions: 0 };
+        var curM = (state.months && state.months[mk]) ? state.months[mk] : { staffLogs: [] };
+        var myLogs = (curM.staffLogs || []).filter(function(l) { return l.employee === emp.name; });
+        var logsHtml = myLogs.length
+          ? myLogs.map(function(l) {
+              var amtTxt = Number(l.amount || 0) > 0 ? ('<strong>' + numFmt(l.amount) + ' ج</strong>') : '';
+              return '<div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-xs">'
+                + '<span><strong>' + esc(l.type || '') + '</strong>' + (l.note ? (' • ' + esc(l.note)) : '') + (l.date ? (' <span class="text-slate-400">(' + esc(l.date) + ')</span>') : '') + '</span>'
+                + amtTxt + '</div>';
+            }).join('')
+          : '<div class="text-xs text-slate-400">لا توجد سلف أو أجازات مسجلة لك في هذا الشهر حتى الآن</div>';
+
+        box.innerHTML = ''
+          + '<div class="mb-3 grid grid-cols-3 gap-2 text-center">'
+          +   '<div class="rounded-xl border border-slate-200 bg-white p-2.5"><div class="text-[10.5px] font-bold text-slate-500">الأجازات</div><div class="mt-0.5 text-sm font-extrabold text-slate-900">' + st.leavesTaken + ' / ' + st.totalAllowance + '</div><div class="text-[10px] text-emerald-700">باقي ' + st.leavesLeft + '</div></div>'
+          +   '<div class="rounded-xl border border-slate-200 bg-white p-2.5"><div class="text-[10.5px] font-bold text-slate-500">السلف</div><div class="mt-0.5 text-sm font-extrabold text-amber-700">' + numFmt(st.totalAdvances) + ' ج</div></div>'
+          +   '<div class="rounded-xl border border-slate-200 bg-white p-2.5"><div class="text-[10.5px] font-bold text-slate-500">الخصومات</div><div class="mt-0.5 text-sm font-extrabold text-rose-700">' + numFmt(st.totalDeductions || 0) + ' ج</div></div>'
+          + '</div>'
+          + '<div class="space-y-1.5">' + logsHtml + '</div>';
+      }
+
+      function renderAll() {
+        var di = document.getElementById('rrDateInput');
+        if (di && di.value !== activeDate) di.value = activeDate;
+        var actor = getActorName();
+        var ab = document.getElementById('rrActorBadge');
+        if (ab) ab.textContent = 'مسجّل باسم: ' + actor;
+        // Seller name is optional for Owner (allows unassigned past-day sales)
+        var sw = document.getElementById('rrStaffWhoLabel');
+        if (sw) sw.textContent = 'حسابك: ' + actor + ' • شاشة الكاشير فقط';
+
+        renderDaysStrip();
+        renderDashMonthly();
+
+        var d = dayObj(activeDate);
+        var t = totals(d);
+
+        var appB = document.getElementById('rrApprovedBadge');
+        if (appB) appB.classList.toggle('hidden', !d.approved);
+        var saveBtn = document.getElementById('rrSaveEntryBtn');
+        if (saveBtn) {
+          saveBtn.disabled = d.approved && isStaffOnly();
+          saveBtn.textContent = (d.approved && isStaffOnly()) ? 'اليومية معتمدة ومقفولة' : 'حفظ الحركة';
+        }
+        var seedBtn = document.getElementById('rrSeedSampleBtn');
+        if (seedBtn) seedBtn.classList.toggle('hidden', !(activeDate === '2026-12-28' && !d.entries.length && !isStaffOnly()));
+
+        var kPairs = [['rrKpiCash', t.cash], ['rrKpiVisa', t.visa], ['rrKpiInsta', t.insta], ['rrKpiDrawer', t.drawer]];
+        kPairs.forEach(function(p) { var el = document.getElementById(p[0]); if (el) el.textContent = numFmt(p[1]) + ' ج'; });
+
+        var rPairs = [['rrRecCash', t.cash], ['rrRecExpCash', t.expCash], ['rrRecExpected', t.drawer], ['rrRecExpTrans', t.expTrans], ['rrRecCredit', t.credit], ['rrRecExpAll', t.expAll]];
+        rPairs.forEach(function(p) { var el = document.getElementById(p[0]); if (el) el.textContent = numFmt(p[1]) + ' ج'; });
+
+        var oi = document.getElementById('rrOwnerCountInput');
+        if (oi && document.activeElement !== oi) oi.value = d.counted === null ? '' : String(d.counted);
+
+        var diffBox = document.getElementById('rrDiffBox');
+        if (diffBox) {
+          var oInfo = buildDiffInfo(d.counted, t.drawer);
+          diffBox.textContent = oInfo.text + (d.counted !== null ? (' (المتوقع: ' + numFmt(t.drawer) + ' ج • الفعلي: ' + numFmt(d.counted) + ' ج)') : '');
+          diffBox.className = 'rounded-xl px-3 py-2 text-center text-xs font-extrabold ' + oInfo.cls;
+        }
+        var appBtn = document.getElementById('rrApproveBtn');
+        if (appBtn) appBtn.textContent = d.approved ? 'إلغاء الاعتماد وفتح اليومية' : 'اعتماد وقفل اليومية';
+
+        var lwaEl = document.getElementById('rrLeaderWaInput');
+        if (lwaEl && document.activeElement !== lwaEl) lwaEl.value = dailySettings.leaderWa || '';
+        var sBanner = document.getElementById('rrStaffDiffBanner');
+        var sWaWrap = document.getElementById('rrStaffWaWrap');
+        if (sBanner) {
+          if (d.counted !== null) {
+            var sInfo = buildDiffInfo(d.counted, t.drawer);
+            sBanner.className = 'mt-2.5 rounded-xl px-3 py-2 text-xs font-extrabold ' + sInfo.cls;
+            sBanner.textContent = sInfo.text + ' | المتوقع في الدرج: ' + numFmt(t.drawer) + ' ج • الفعلي: ' + numFmt(d.counted) + ' ج';
+            if (sWaWrap) { sWaWrap.classList.remove('hidden'); sWaWrap.style.display = 'flex'; }
+          } else {
+            sBanner.className = 'mt-2.5 hidden rounded-xl px-3 py-2 text-xs font-extrabold';
+            if (sWaWrap) { sWaWrap.classList.add('hidden'); sWaWrap.style.display = 'none'; }
+          }
+        }
+
+        var cnt = document.getElementById('rrEntriesCount');
+        if (cnt) cnt.textContent = d.entries.length + ' حركة';
+        var body = document.getElementById('rrEntriesBody');
+        if (body) {
+          if (!d.entries.length) {
+            body.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-xs font-semibold text-slate-400">لا توجد حركات مسجلة في هذا اليوم بعد</td></tr>';
+          } else {
+            body.innerHTML = d.entries.map(function(e, idx) {
+              var m = typeMeta(e.type);
+              var refTxt = e.ref ? (' • مرجع: ' + esc(e.ref)) : '';
+              var who = esc(e.by || 'بدون اسم') + (e.at ? (' • ' + esc(e.at)) : '');
+              return '<tr>'
+                + '<td class="px-2 py-2"><span class="inline-block rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ' + m.cls + '">' + m.label + '</span></td>'
+                + '<td class="px-2 py-2 font-semibold text-slate-800">' + esc(e.note || '') + refTxt + '</td>'
+                + '<td class="px-2 py-2 font-extrabold text-slate-900">' + numFmt(e.amount) + '</td>'
+                + '<td class="px-2 py-2"><span class="inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[10.5px] font-bold text-slate-700">' + who + '</span></td>'
+                + '<td class="rr-owner-only px-2 py-2"><button type="button" class="rounded-lg bg-rose-50 px-2 py-1 text-[10.5px] font-bold text-rose-700 hover:bg-rose-100" data-rr-del="' + idx + '">حذف</button></td>'
+                + '</tr>';
+            }).join('');
+          }
+        }
+        renderPrint();
+        renderMyStaffCard();
+      }
+
+      function fetchCloud() {
+        setSync('جاري المزامنة...');
+        Promise.all([
+          fetch(DB_URL + DAILY_ROOT + '.json?t=' + Date.now()).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; }),
+          fetch(DB_URL + SETTINGS_PATH + '?t=' + Date.now()).then(function(r) { return r.ok ? r.json() : null; }).catch(function() { return null; })
+        ]).then(function(res) {
+          allDays = (res[0] && typeof res[0] === 'object') ? res[0] : {};
+          dailySettings = (res[1] && typeof res[1] === 'object') ? { leaderWa: res[1].leaderWa || '' } : { leaderWa: '' };
+          setSync('متصل سحابياً • آخر تحديث ' + timeNow());
+          renderAll();
+        }).catch(function() {
+          setSync('تعذّر الاتصال بالسحابة');
+          renderDashMonthly();
+        });
+      }
+
+      function saveDay(iso, next, msg) {
+        allDays[iso] = next;
+        renderAll();
+        fetch(DB_URL + DAILY_ROOT + '/' + encodeURIComponent(iso) + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(next)
+        }).then(function(r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          setSync('تم الحفظ سحابياً • ' + timeNow());
+          if (msg) notify(msg);
+        }).catch(function() {
+          setSync('فشل الحفظ السحابي — تحقق من الإنترنت');
+          notify('تعذّر الحفظ — تأكد من الإنترنت');
+        });
+      }
+
+      function wire() {
+        var dashBtn = document.getElementById('rrDashOpenCashierBtn');
+        if (dashBtn) dashBtn.addEventListener('click', function() {
+          if (typeof switchTab === 'function') switchTab('cashier');
+          document.querySelectorAll('#mobileBottomNav .bnav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.tab === 'cashier'); });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        var ms = document.getElementById('monthSelector');
+        if (ms) ms.addEventListener('change', renderDashMonthly);
+
+        var di = document.getElementById('rrDateInput');
+        if (di) di.addEventListener('change', function() { if (di.value) { activeDate = di.value; renderAll(); } });
+        var pBtn = document.getElementById('rrPrevDayBtn');
+        if (pBtn) pBtn.addEventListener('click', function() { activeDate = shiftISO(activeDate, -1); renderAll(); });
+        var nBtn = document.getElementById('rrNextDayBtn');
+        if (nBtn) nBtn.addEventListener('click', function() { activeDate = shiftISO(activeDate, 1); renderAll(); });
+        var tBtn = document.getElementById('rrTodayBtn');
+        if (tBtn) tBtn.addEventListener('click', function() { activeDate = todayISO(); renderAll(); });
+
+        var strip = document.getElementById('rrDaysStrip');
+        if (strip) strip.addEventListener('click', function(e) {
+          var b = e.target.closest('button[data-rr-day]');
+          if (b) { activeDate = b.getAttribute('data-rr-day'); renderAll(); }
+        });
+
+        var typeEl = document.getElementById('rrTypeInput');
+        var refWrap = document.getElementById('rrRefWrap');
+        if (typeEl && refWrap) {
+          typeEl.addEventListener('change', function() {
+            refWrap.classList.toggle('hidden', typeEl.value !== 'insta');
+            var noteEl = document.getElementById('rrNoteInput');
+            if (!noteEl) return;
+            if (typeEl.value === 'exp_cash' || typeEl.value === 'exp_trans') {
+              noteEl.placeholder = 'اكتب وصف المصروف (مثال: توصيل أوردر، مورد آجل، مورد معلق، تيبس...)';
+            } else if (typeEl.value === 'insta') {
+              noteEl.placeholder = 'اسم العميل أو تفاصيل التحويل';
+            } else {
+              noteEl.placeholder = 'مثال: بوكيه ورد / كارت فوري / تفاصيل البيعة...';
+            }
+          });
+        }
+
+        var form = document.getElementById('rrEntryForm');
+        if (form) form.addEventListener('submit', function(e) {
+          e.preventDefault();
+          var d = dayObj(activeDate);
+          if (d.approved && isStaffOnly()) { notify('اليومية معتمدة ومقفولة'); return; }
+          var type = typeEl ? typeEl.value : 'cash';
+          var amount = Number(document.getElementById('rrAmountInput').value || 0);
+          var note = (document.getElementById('rrNoteInput').value || '').trim();
+          var ref = (document.getElementById('rrRefInput').value || '').trim();
+          if (!amount || amount <= 0) { notify('اكتب مبلغ صحيح'); return; }
+          var sellerEl = document.getElementById('rrSellerInput');
+          var actor = isStaffOnly() ? getActorName() : (sellerEl ? sellerEl.value.trim() : '');
+          d.entries.push({ type: type, amount: amount, note: note, ref: type === 'insta' ? ref : '', by: actor, at: timeNow() });
+          document.getElementById('rrAmountInput').value = '';
+          document.getElementById('rrNoteInput').value = '';
+          document.getElementById('rrRefInput').value = '';
+          saveDay(activeDate, d, actor ? ('تم تسجيل الحركة باسم ' + actor) : 'تم تسجيل الحركة (بدون اسم بائع)');
+        });
+
+        var body = document.getElementById('rrEntriesBody');
+        if (body) body.addEventListener('click', function(e) {
+          var b = e.target.closest('button[data-rr-del]');
+          if (!b || isStaffOnly()) return;
+          var idx = Number(b.getAttribute('data-rr-del'));
+          var doDel = function() {
+            var d = dayObj(activeDate);
+            d.entries.splice(idx, 1);
+            saveDay(activeDate, d, 'تم حذف الحركة');
+          };
+          var m = document.getElementById('lvConfirmModal');
+          var tEl = document.getElementById('lvConfirmTitle');
+          var pEl = document.getElementById('lvConfirmText');
+          var okB = document.getElementById('lvConfirmOkBtn');
+          var cB = document.getElementById('lvConfirmCancelBtn');
+          if (m && okB && cB) {
+            if (tEl) tEl.textContent = 'حذف الحركة';
+            if (pEl) pEl.textContent = 'متأكد إنك عايز تحذف هذه الحركة من اليومية؟';
+            okB.textContent = 'نعم، حذف';
+            okB.style.background = '#dc2626';
+            m.style.display = 'flex';
+            var done = function() { m.style.display = 'none'; okB.onclick = null; cB.onclick = null; m.onclick = null; };
+            okB.onclick = function() { done(); doDel(); };
+            cB.onclick = done;
+            m.onclick = function(ev) { if (ev.target === m) done(); };
+          } else {
+            doDel();
+          }
+        });
+
+        var scBtn = document.getElementById('rrStaffCountBtn');
+        if (scBtn) scBtn.addEventListener('click', function() {
+          var val = document.getElementById('rrStaffCountInput').value;
+          if (val === '' || isNaN(Number(val))) { notify('اكتب المبلغ الفعلي في الدرج'); return; }
+          var d = dayObj(activeDate);
+          d.counted = Number(val); d.countedBy = getActorName(); d.countedAt = Date.now();
+          saveDay(activeDate, d, 'تم إرسال جرد الدرج للإدارة');
+        });
+
+        var ocBtn = document.getElementById('rrSaveCountBtn');
+        if (ocBtn) ocBtn.addEventListener('click', function() {
+          var val = document.getElementById('rrOwnerCountInput').value;
+          if (val === '' || isNaN(Number(val))) { notify('اكتب المبلغ الفعلي'); return; }
+          var d = dayObj(activeDate);
+          d.counted = Number(val); d.countedBy = getActorName(); d.countedAt = Date.now();
+          saveDay(activeDate, d, 'تم حفظ جرد الدرج ومطابقته');
+        });
+
+        var appBtn = document.getElementById('rrApproveBtn');
+        if (appBtn) appBtn.addEventListener('click', function() {
+          var d = dayObj(activeDate);
+          d.approved = !d.approved; d.approvedBy = d.approved ? getActorName() : ''; d.approvedAt = d.approved ? Date.now() : 0;
+          saveDay(activeDate, d, d.approved ? 'تم اعتماد وقفل اليومية' : 'تم فتح اليومية للتعديل');
+        });
+
+        var saveWaBtn = document.getElementById('rrSaveLeaderWaBtn');
+        if (saveWaBtn) saveWaBtn.addEventListener('click', function() {
+          var raw = (document.getElementById('rrLeaderWaInput').value || '').trim();
+          dailySettings.leaderWa = raw;
+          fetch(DB_URL + SETTINGS_PATH, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ leaderWa: raw, updatedAt: Date.now() })
+          }).then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            notify(raw ? 'تم حفظ رقم واتساب التيم ليدر بنجاح' : 'تم مسح رقم واتساب التيم ليدر');
+          }).catch(function() { notify('تعذّر الحفظ — تأكد من الإنترنت'); });
+        });
+
+        var sWaBtn = document.getElementById('rrStaffSendWaBtn');
+        if (sWaBtn) sWaBtn.addEventListener('click', openWhatsAppReport);
+        var oWaBtn = document.getElementById('rrOwnerSendWaBtn');
+        if (oWaBtn) oWaBtn.addEventListener('click', openWhatsAppReport);
+        var sPrintBtn = document.getElementById('rrStaffPrintBtn');
+        if (sPrintBtn) sPrintBtn.addEventListener('click', function() {
+          renderPrint();
+          var ovEl = document.getElementById('rrPrintOverlay');
+          if (ovEl) ovEl.classList.add('open');
+        });
+
+        var waBtn = document.getElementById('rrCopyWaBtn');
+        if (waBtn) waBtn.addEventListener('click', function() {
+          var msg = buildWaSummaryText(dayObj(activeDate), totals(dayObj(activeDate)));
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(function() { notify('تم نسخ ملخص واتساب بالكامل'); });
+          else prompt('انسخ الملخص:', msg);
+        });
+
+        var ov = document.getElementById('rrPrintOverlay');
+        var openP = document.getElementById('rrOpenPrintBtn');
+        var closeP = document.getElementById('rrClosePrintBtn');
+        var doP = document.getElementById('rrDoPrintBtn');
+        if (openP && ov) openP.addEventListener('click', function() { renderPrint(); ov.classList.add('open'); });
+        if (closeP && ov) closeP.addEventListener('click', function() { ov.classList.remove('open'); });
+        if (ov) ov.addEventListener('click', function(e) { if (e.target === ov) ov.classList.remove('open'); });
+        if (doP) doP.addEventListener('click', function() {
+          var target = document.getElementById('rrPrintBody');
+          if (!target) return;
+          if (typeof window.html2pdf === 'function') {
+            var oldTxt = doP.textContent;
+            doP.disabled = true;
+            doP.textContent = 'جاري تجهيز الـ PDF...';
+            var opt = {
+              margin: 6,
+              filename: 'RICH_ROSE_' + activeDate + '.pdf',
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            window.html2pdf().set(opt).from(target).save().then(function() {
+              doP.disabled = false;
+              doP.textContent = oldTxt;
+              notify('تم تحميل ملف RICH_ROSE_' + activeDate + '.pdf على جهازك');
+            }).catch(function() {
+              doP.disabled = false;
+              doP.textContent = oldTxt;
+              document.body.classList.add('rr-printing-sheet');
+              window.print();
+              setTimeout(function() { document.body.classList.remove('rr-printing-sheet'); }, 400);
+            });
+          } else {
+            notify('تعذّر تحميل أداة PDF — افتح نافذة الحفظ');
+            document.body.classList.add('rr-printing-sheet');
+            setTimeout(function() {
+              window.print();
+              setTimeout(function() { document.body.classList.remove('rr-printing-sheet'); }, 400);
+            }, 120);
+          }
+        });
+
+        var seedBtn = document.getElementById('rrSeedSampleBtn');
+        if (seedBtn) seedBtn.addEventListener('click', function() {
+          saveDay('2026-12-28', {
+            entries: [
+              { type: 'cash', amount: 3225, note: 'إجمالي المبيعات الكاش (28/12)', ref: '', by: 'بلال علاء', at: '10:00 م' },
+              { type: 'visa', amount: 14600, note: 'فيزا فوري (منفصل عن إنستا باي)', ref: '', by: 'بلال علاء', at: '10:05 م' },
+              { type: 'insta', amount: 1200, note: 'تحويل إنستا باي (حسن جلال)', ref: '678247558831', by: 'بلال علاء', at: '01:06 م' },
+              { type: 'insta', amount: 1800, note: 'تحويل إنستا باي (يوسف)', ref: '', by: 'بلال علاء', at: '04:30 م' },
+              { type: 'exp_cash', amount: 100, note: 'تيبس', ref: '', by: 'بلال علاء', at: '03:00 م' },
+              { type: 'exp_cash', amount: 625, note: 'كارفور', ref: '', by: 'بلال علاء', at: '06:00 م' },
+              { type: 'exp_cash', amount: 350, note: 'أوردر توصيل بضاعة', ref: '', by: 'بلال علاء', at: '08:15 م' },
+              { type: 'exp_trans', amount: 22257, note: 'بضاعة إنستا', ref: '', by: 'محمد أشرف', at: '09:00 م' }
+            ],
+            counted: 2150, countedBy: 'بلال علاء', countedAt: Date.now(), approved: false
+          }, 'تم تحميل نموذج يوم 28/12');
+        });
+
+
+        var lbOpenBtn = document.getElementById('rrLbOpenAllBtn');
+        if (lbOpenBtn) lbOpenBtn.addEventListener('click', function() { openSellerModal('__all__'); });
+        var lbBodyEl = document.getElementById('rrLbBody');
+        if (lbBodyEl) lbBodyEl.addEventListener('click', function(e) {
+          var b = e.target.closest('button[data-rr-seller]');
+          if (b) openSellerModal(b.getAttribute('data-rr-seller'));
+        });
+        var lbUnEl = document.getElementById('rrLbUnassigned');
+        if (lbUnEl) lbUnEl.addEventListener('click', function(e) {
+          var b = e.target.closest('button[data-rr-seller]');
+          if (b) openSellerModal(b.getAttribute('data-rr-seller'));
+        });
+        var smClose = document.getElementById('rrSellerModalClose');
+        var smModal = document.getElementById('rrSellerModal');
+        var smTabs = document.getElementById('rrSellerModalTabs');
+        if (smClose) smClose.addEventListener('click', closeSellerModal);
+        if (smModal) smModal.addEventListener('click', function(e) { if (e.target === smModal) closeSellerModal(); });
+        if (smTabs) smTabs.addEventListener('click', function(e) {
+          var b = e.target.closest('button[data-rr-mtab]');
+          if (!b) return;
+          activeSellerFilter = b.getAttribute('data-rr-mtab') || '__all__';
+          renderSellerModal();
+        });
+
+        window.__richRoseRefreshCashier = fetchCloud;
+        fetchCloud();
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+      else wire();
+    })();
+  </script>
+
+
+  <!-- In-App Confirmation Modal for Live Viewers (replaces window.confirm which fails in mobile WebViews/Canvas) -->
+  <div id="lvConfirmModal" style="display:none;position:fixed;inset:0;z-index:130;background:rgba(15,23,42,0.62);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px;" role="dialog" aria-modal="true">
+    <div style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.3);text-align:center;font-family:inherit;direction:rtl;">
+      <div id="lvConfirmIcon" style="font-size:28px;margin-bottom:6px;">⚠️</div>
+      <h4 id="lvConfirmTitle" style="margin:0 0 6px;font-size:15px;font-weight:800;color:#0f172a;">تأكيد الإجراء</h4>
+      <p id="lvConfirmText" style="margin:0 0 16px;font-size:12.5px;color:#475569;line-height:1.55;"></p>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button type="button" id="lvConfirmOkBtn" style="flex:1;background:#dc2626;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:800;cursor:pointer;">نعم، تأكيد</button>
+        <button type="button" id="lvConfirmCancelBtn" style="flex:1;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:800;cursor:pointer;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
